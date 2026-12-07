@@ -698,7 +698,7 @@ function admResults(ov){
       rows=resLoad().reverse();body.append(stats,sortBox,s,list);render();return;
     }
     if(!resPass){
-      const p=el('input','ain');p.type='password';p.placeholder='كلمة سر النتائج (اللي كتبتها في Apps Script)';
+      const p=el('input','ain');p.type='password';p.placeholder='اكتب abdo123';
       const go=el('button','btn','عرض النتائج');go.style.marginTop='8px';
       const run=()=>{if(!p.value)return;resPass=p.value;load()};
       go.onclick=run;p.onkeydown=e=>{if(e.key==='Enter')run()};
