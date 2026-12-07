@@ -544,7 +544,7 @@ function result(){
   const a=el('button','btn','🔁 تحدي جديد');a.onclick=setup;app.append(a);
 }
 /* ===== لوحة الأدمن ===== */
-const ADM={salt:'dc06e1b87d172a1cc21846b646e1300d',it:200000,h:'74a5ba5864e7e566ca1d8ce5e94bd4656b73a98b35e398e4e8ed9a2f798e4f56'};
+  const ADM={salt:'dc06e1b87d172a1cc21846b646e1300d',it:200000,h:'b5fd4d4aa7c29ddeb906ccbefb953930864199f75406f779f1cd7a9e3c825f5d'};
 let admOK=false,admFail=0,admLock=0,admFilter='',admLimit=40;
 const OV_KEY='qz_admin_edits_v2';
 function admHex(b){return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
