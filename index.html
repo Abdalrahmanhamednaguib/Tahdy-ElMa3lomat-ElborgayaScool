@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8lBC6MLMfqKjgqlsyuEtC3UMk1SQWVd123mwVc4yZX4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5ZEJsfAg0gpYRIlMLLrL15TUXhavsLTQiDsytLr5ZaA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1149,20 +1149,14 @@ async function resCall(body){
 }
 const FLY={};
 function resSend(rec){
+  const account=acctLoad(),guest=!!rec.guest;
+  if(!guest&&!account.token)return Promise.reject(new Error('سجّل دخولك من حسابي لحفظ النتيجة على الخادم.'));
   return FLY[rec.id]||(FLY[rec.id]=(async()=>{
-    const account=acctLoad(),guest=!!rec.guest;
-    const payload=guest?{action:'add',guest:true,rec}:{action:'add',token:account.token,rec};
-    try{
-      try{await resCall(payload)}
-      catch(e){
-        // لو انتهت جلسة الحساب، ما نضيّعش نتيجة الاختبار: نسجلها كزائر بالاسم المدخل.
-        if(e&&e.auth&&!guest){await resCall({action:'add',guest:true,rec})}else throw e;
-      }
-      resStore(resLoad().map(x=>x.id===rec.id?Object.assign(x,{sent:true}):x));
-    }finally{delete FLY[rec.id]}
+    try{await resCall(guest?{action:'add',guest:true,rec}:{action:'add',token:account.token,rec});resStore(resLoad().map(x=>x.id===rec.id?Object.assign(x,{sent:true}):x))}
+    finally{delete FLY[rec.id]}
   })());
 }
-function resFlush(){if(RESULTS_URL)resLoad().filter(x=>!x.sent).forEach(x=>resSend(x).catch(()=>{}))}
+function resFlush(){const a=acctLoad();if(!RESULTS_URL)return;resLoad().filter(x=>!x.sent&&(x.guest|| (a.token&&String(x.name||'').toLowerCase()===String(a.user||'').toLowerCase()))).forEach(x=>resSend(x).catch(()=>{}))}
 function askName(done){
   const ac=acctLoad();if(ac.user&&ac.token){student=ac.user;done();return} // مسجّل دخول: الموقع عارف اسمه
   const ov=el('div','adm'),box=el('div','admbox');
@@ -1326,9 +1320,9 @@ async function admAccountDetail(ov,u){
   top.append(el('b',0,'👤 '+u.name),back,del,cl);back.onclick=()=>admAccounts(ov);cl.onclick=admClose;ov.append(top);
   const body=el('div','admbody'),msg=el('div','amsg');body.append(msg);ov.append(body);msg.textContent='جاري تحميل تفاصيل الحساب والاختبارات...';
   del.onclick=async()=>{
-    if(!confirm('تأكيد حذف حساب «'+u.name+'» نهائيًا؟ سيتم حذف الحساب وملفه الشخصي وجلساته وكل نتائج الاختبارات المرتبطة به من قاعدة البيانات. لا يمكن التراجع.'))return;
+    if(!confirm('تأكيد حذف حساب «'+u.name+'» نهائيًا؟ سيتم حذف الحساب وملفه الشخصي وجلساته فقط، وستظل جميع درجاته ونتائج اختباراته محفوظة في سجل نتائج الأدمن. لا يمكن التراجع عن حذف الحساب.'))return;
     del.disabled=true;msg.textContent='جاري حذف الحساب...';
-    try{const j=await resCall({action:'adminDeleteUser',token:admTok,uid:u.uid});toast('تم حذف الحساب و'+(j.removedResults||0)+' نتيجة اختبار',3500);admAccounts(ov)}
+    try{const j=await resCall({action:'adminDeleteUser',token:admTok,uid:u.uid});toast('تم حذف الحساب، ودرجاته ونتائجه ما زالت محفوظة لدى الأدمن',4000);admAccounts(ov)}
     catch(e){if(e.auth){keepTok('');admLogin(ov,'accounts');return}msg.textContent='فشل الحذف: '+e.message;del.disabled=false}
   };
   try{
@@ -1434,7 +1428,6 @@ function admResults(ov){
       line('⏱️ الوقت',Number(x.limit)?fmtTime(x.used)+' من '+fmtTime(x.limit):'');
       line('📚 المجال',x.field);
       line('📝 التفاصيل',x.detail);
-      line('👤 نوع التسجيل',x.source|| (x.guest?'زائر':'بحساب'));
       line('📅 التاريخ',ok?d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'');
       line('🕒 الساعة',ok?d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'');
       const cert=el('button','btn ghost rcb','🎓 شهادة تقدير');cert.onclick=()=>certificate(x);
