@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3s/1WgjUKoH7NhRqvLZNQL6xbfT09bFTbRypiVVTEkw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8lBC6MLMfqKjgqlsyuEtC3UMk1SQWVd123mwVc4yZX4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -329,7 +329,7 @@ function genMath(n,lv){
   for(let i=0;i<n;i++){
     const L=lv==='mix'?R.p(['easy','mid','hard']):lv;let q,t=0;
     do{q=R.p(GEN[L])()}while(seen.has(q.q)&&++t<80);
-    seen.add(q.q);q.c=12;q.math=true;q.lvl=LV[L];q.id=0;out.push(q);
+    seen.add(q.q);q.c=12;q.math=true;q.lvl=LV[L];let h=0;for(let z=0;z<q.q.length;z++)h=(Math.imul(h,31)+q.q.charCodeAt(z))>>>0;q.id=900000000+(h%90000000);out.push(q);
   }
   saveSeen(seen);return out;
 }
@@ -422,7 +422,7 @@ function navBar(on){
   const nav=el('nav','nav');
   const item=(k,icon,label,fn)=>{const b=el('button',k===on?'on':'');b.append(el('i',0,icon),el('span',0,label));b.onclick=fn;nav.append(b)};
   item('home','🏠','الرئيسية',setup);
-  item('quick','⚡','سريع عشوائي',quickExam);
+  item('account','👤','حسابي',accountMenu);
   item('mix','🎲','كل المجالات',()=>openField(0));
   const dark=themeIsDark();
   item('theme',dark?'☀️':'🌙',dark?'فاتح':'ليلي',e=>{
@@ -433,11 +433,41 @@ function navBar(on){
   });
   app.append(nav);
 }
+function accountMenu(){
+  const ov=el('div','dm'),sh_=el('div','shx');
+  sh_.append(el('h2',0,'👤 حسابي'));
+  const a=acctLoad();
+  if(a.token){
+    const L=levelInfo();
+    sh_.append(el('div','sub','أهلًا '+(a.user||'')+' — '+L.name+' · '+L.xp+' نقطة خبرة'));
+    sh_.append(levelCard());
+    const stats=el('div','row');
+    const count=el('div','sec','📝 '+resLoad().length+' محاولة محفوظة');
+    const flags=el('div','sec','⭐ '+loadFlags().size+' سؤال معلّم');
+    stats.append(count,flags);sh_.append(stats);
+  }else{
+    sh_.append(el('div','sub','من هنا تقدر تسجّل دخولك أو تنشئ حسابًا جديدًا، وبعد الدخول تقدر تدير بيانات حسابك ونتائجك ومزامنتها بين أجهزتك.'));
+  }
+  acctSection(sh_,ov);
+  if(a.token){
+    const r=el('div','row');
+    const hist=el('button','btn ghost','📈 سجل المحاولات');
+    hist.onclick=()=>{ov.remove();if(resLoad().length)histScreen();else toast('لسه ماعملتش أي اختبار',1800)};
+    const exp=el('button','btn ghost','⬇️ تصدير بياناتي');
+    exp.onclick=()=>{const payload={results:resLoad(),flags:[...loadFlags()],days:daysLoad(),settings:SETS};saveFile('my-learning-data.json',JSON.stringify(payload,null,2),'application/json',true)};
+    r.append(hist,exp);sh_.append(r);
+  }
+  const remember=el('div','sub','⚠️ مهم جدًا: افتكر اسم المستخدم وكلمة المرور واحفظهم في مكان آمن؛ هتحتاجهم علشان تعرف تدخل على حسابك تاني. لو نسيت كلمة المرور، مش هتقدر تسترجعها من الموقع.');
+  sh_.append(remember);
+  const close=el('button','btn','إغلاق');close.onclick=()=>ov.remove();sh_.append(close);
+  ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.append(sh_);document.body.append(ov);
+}
 function adminMenu(){
   const ov=el('div','dm'),sh_=el('div','shx');
   sh_.append(el('h2',0,'🔐 لوحة التحكم'));
   const mk=(label,view,cls)=>{const b=el('button','btn'+cls,label);b.onclick=()=>{ov.remove();openAdmin(view)};sh_.append(b)};
   mk('📊 نتائج الطلاب','results','');
+  mk('👥 حسابات الطلاب وتفاصيلها','accounts',' ghost');
   mk('✏️ تعديل الأسئلة','edit',' ghost');
   const c=el('button','btn ghost','إغلاق');c.onclick=()=>ov.remove();sh_.append(c);
   ov.onclick=e=>{if(e.target===ov)ov.remove()};
@@ -583,7 +613,7 @@ function startExam(L,retake){
 const FLAG_KEY='qz_flag_v1';
 function loadFlags(){try{return new Set(JSON.parse(localStorage.getItem(FLAG_KEY)||'[]'))}catch(e){return new Set()}}
 function saveFlags(s){try{localStorage.setItem(FLAG_KEY,JSON.stringify([...s]))}catch(e){}acctAutoPush()}
-const fkey=q=>q.id?('i'+q.id):('m'+q.q); // الأسئلة المتجددة (الرياضيات) ليها id=0، فبنستخدم نص السؤال
+const fkey=q=>q.id?('i'+q.id):('m'+q.q); // الأسئلة المتجددة لها معرّف ثابت مشتق من نص السؤال
 let studySig='',posT=0,studyQ='';
 const POSK='qz_studypos_v1';
 function posLoad(){try{return JSON.parse(localStorage.getItem(POSK)||'{}')}catch(e){return {}}}
@@ -727,17 +757,18 @@ let acctTimer=0;
 async function acctPush(silent){
   clearTimeout(acctTimer);
   const a=acctLoad();if(!a.token||!RESULTS_URL||navigator.onLine===false)return false;
-  try{const j=await resCall({action:'profileSave',token:a.token,data:acctPack()});a.saved=j.updated||Date.now();acctSet(a);if(!silent)toast('☁️ اتحفظت بياناتك',2000);return true}
-  catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من ⚙️',4000)}else if(!silent)toast('⚠️ ما اتحفظتش: '+e.message,4000);return false}
+  try{const j=await resCall({action:'profileSave',token:a.token,baseUpdated:Number(a.saved)||0,data:acctPack()});a.saved=j.updated||Date.now();acctSet(a);if(!silent)toast('☁️ اتحفظت بياناتك',2000);return true}
+  catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من حسابي',4000)}else if(e.conflict){if(!silent)toast('⚠️ '+e.message,5000)}else if(!silent)toast('⚠️ ما اتحفظتش: '+e.message,4000);return false}
 }
 function acctAutoPush(){if(!acctLoad().token)return;clearTimeout(acctTimer);acctTimer=setTimeout(()=>acctPush(true),2500)}
 async function acctPull(){
   const a=acctLoad();if(!a.token)return;
   try{
     const j=await resCall({action:'profileLoad',token:a.token});
+    a.saved=j.updated||0;acctSet(a);
     if(!j.data){toast('مفيش بيانات محفوظة على حسابك لسه',3000);return}
     acctMerge(JSON.parse(j.data),true);await acctPush(true);acctRefresh();toast('⬇️ اتدمجت بيانات حسابك مع اللي على الجهاز ده',3500);
-  }catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من ⚙️',4000)}else toast('⚠️ '+(e.server?e.message:'مفيش اتصال بالنت'),3500)}
+  }catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من حسابي',4000)}else toast('⚠️ '+(e.server?e.message:'مفيش اتصال بالنت'),3500)}
 }
 function acctRefresh(){if(app.querySelector('.cats'))setup()}
 function formDialog(title,fields,okText,submit){
@@ -752,15 +783,15 @@ function acctRegister(){
   formDialog('🆕 إنشاء حساب',[{ph:'اسم المستخدم (3-24 حرف)',ac:'username',max:24},{ph:'كلمة السر (6 أحرف على الأقل)',pw:1,ac:'new-password'},{ph:'أعد كتابة كلمة السر',pw:1,ac:'new-password'}],'إنشاء الحساب',async([u,p,p2],ov)=>{
     if(p!==p2)throw{msg:'كلمتين السر مش متطابقين'};
     const j=await resCall({action:'userRegister',user:u.trim(),pass:p});
-    acctSet({user:j.display,token:j.token});await acctPush(true);ov.remove();acctRefresh();toast('🎉 اتعمل حسابك وبياناتك اتحفظت. افتكر كلمة السر — مفيش طريقة لاسترجاعها.',5000);
+    acctSet({user:j.display,token:j.token,saved:j.updated||0});await acctPush(true);resFlush();ov.remove();acctRefresh();toast('🎉 اتعمل حسابك وبياناتك اتحفظت. افتكر كلمة السر — مفيش طريقة لاسترجاعها.',5000);
   });
 }
 function acctLogin(){
   formDialog('🔑 تسجيل دخول',[{ph:'اسم المستخدم',ac:'username',max:24},{ph:'كلمة السر',pw:1,ac:'current-password'}],'دخول',async([u,p],ov)=>{
     const j=await resCall({action:'userLogin',user:u.trim(),pass:p});
-    acctSet({user:j.display,token:j.token});
+    acctSet({user:j.display,token:j.token,saved:j.updated||0});
     if(j.data){try{acctMerge(JSON.parse(j.data),true)}catch(e){}}
-    await acctPush(true);ov.remove();acctRefresh();toast('✅ سجّلت دخول'+(j.data?' واتحمّلت بياناتك':''),3500);
+    await acctPush(true);resFlush();ov.remove();acctRefresh();toast('✅ سجّلت دخول'+(j.data?' واتحمّلت بياناتك':''),3500);
   });
 }
 function acctChangePass(){
@@ -778,10 +809,10 @@ function acctDelete(){
 }
 function acctSection(sh_,ov){
   const a=acctLoad(),d=el('div'),row=()=>el('div','row');
-  d.append(el('div','sub','👤 حسابي (اختياري)'));
+  d.append(el('div','sub','👤 الدخول أو إنشاء حساب'));
   if(!RESULTS_URL){d.append(el('div','sub','قاعدة البيانات مش مربوطة لسه.'));sh_.append(d);return}
   if(!a.token){
-    d.append(el('div','sub','اعمل حساب علشان نتايجك ومستواك وأسئلتك المعلّمة تتحفظ وتقدر ترجعها من أي جهاز. مش لازم حساب علشان تختبر.'));
+    d.append(el('div','sub','اختار دخول لو عندك حساب بالفعل، أو إنشاء حساب لو دي أول مرة. بعد الدخول هتلاقي كل إجراءات حسابك هنا.'));
     const r=row(),b1=el('button','btn','🆕 إنشاء حساب'),b2=el('button','btn ghost','🔑 دخول');
     b1.onclick=()=>{ov.remove();acctRegister()};b2.onclick=()=>{ov.remove();acctLogin()};r.append(b1,b2);d.append(r);
   }else{
@@ -790,7 +821,7 @@ function acctSection(sh_,ov){
     const r1=row(),s1=el('button','btn','☁️ احفظ بياناتي'),s2=el('button','btn ghost','⬇️ استرجع بياناتي');
     s1.onclick=async()=>{s1.disabled=true;await acctPush(false);s1.disabled=false};s2.onclick=async()=>{s2.disabled=true;await acctPull();s2.disabled=false};r1.append(s1,s2);
     const r2=row(),c1=el('button','btn ghost','🔒 كلمة السر'),c2=el('button','btn ghost','🚪 خروج'),c3=el('button','btn ghost','🗑️ حذف');
-    c1.onclick=()=>{ov.remove();acctChangePass()};c2.onclick=()=>{acctSet(null);ov.remove();acctRefresh();toast('اتسجّل خروجك. بياناتك لسه على الجهاز ده.',3000)};c3.onclick=()=>{ov.remove();acctDelete()};
+    c1.onclick=()=>{ov.remove();acctChangePass()};c2.onclick=async()=>{const tok=acctLoad().token;c2.disabled=true;let revoked=true;try{if(tok)await resCall({action:'userLogout',token:tok})}catch(e){revoked=false}acctSet(null);ov.remove();acctRefresh();toast(revoked?'اتسجّل خروجك. بياناتك المحلية لسه موجودة على الجهاز ده.':'خرجت من الجهاز، لكن تعذر إلغاء الجلسة على الخادم بسبب الاتصال.',4000)};c3.onclick=()=>{ov.remove();acctDelete()};
     r2.append(c1,c2,c3);d.append(r1,r2);
   }
   sh_.append(d);
@@ -817,7 +848,7 @@ function fireBtn(){const b=el('button','gear gear4','🔥');b.setAttribute('aria
 function starBtn(){const b=el('button','gear gear3','⭐');b.setAttribute('aria-label','أسئلتي المعلّمة');b.onclick=()=>{const fl=flaggedAll();if(!fl.length){toast('لسه ما علّمتش أي سؤال ⭐',1800);return}study(fl,'one',true,fl,true)};return b}
 function gearBtn(){const b=el('button','gear','⚙️');b.setAttribute('aria-label','الإعدادات');b.onclick=settingsMenu;return b}
 function settingsMenu(){
-  const ov=el('div','dm'),sh_=el('div','shx');sh_.append(el('h2',0,'⚙️ الإعدادات'));acctSection(sh_,ov);
+  const ov=el('div','dm'),sh_=el('div','shx');sh_.append(el('h2',0,'⚙️ الإعدادات'));
   const sec=(t,items,get,set)=>{const d=el('div');d.append(el('div','sub',t));chips(d,items,i=>get()===i.v,i=>set(i.v));sh_.append(d)};
   sec('🔠 حجم الخط',[{label:'عادي',v:0},{label:'كبير',v:1},{label:'كبير جدًا',v:2}],()=>SETS.fz||0,v=>{SETS.fz=v;saveSets()});
   if(app.querySelector('.tm')){const d=el('div');d.append(el('div','sub','⏱️ وقت كل سؤال: مقفول أثناء الاختبار 🔒'));sh_.append(d)}
@@ -1109,18 +1140,26 @@ async function admLogout(ov,view){const old=admTok;keepTok('');try{if(old)await 
 function admTokValid(){const p=String(admTok).split('.');return p.length===3&&/^\d+$/.test(p[0])&&Number(p[0])>Date.now()&&/^[a-f0-9]{64}$/i.test(p[2])&&/^[a-f0-9-]{20,}$/i.test(p[1])}
 try{localStorage.removeItem('qz_results_pass')}catch(e){}
 function resLoad(){try{return JSON.parse(localStorage.getItem(RES_KEY)||'[]')}catch(e){return []}}
-function resStore(a){try{localStorage.setItem(RES_KEY,JSON.stringify(a.slice(-500)))}catch(e){}}
+function resStore(a){try{const pending=a.filter(x=>!x.sent),done=a.filter(x=>x.sent).slice(-1000);localStorage.setItem(RES_KEY,JSON.stringify(done.concat(pending)))}catch(e){toast('⚠️ مساحة التخزين ممتلئة؛ صدّر بياناتك لتجنب فقدانها',4500)}}
 async function resCall(body){
   const r=await fetch(RESULTS_URL,{method:'POST',body:JSON.stringify(body)});
   const j=await r.json();
-  if(!j.ok){const er=new Error(j.error||'خطأ غير معروف');er.server=true;er.auth=!!j.auth;throw er}
+  if(!j.ok){const er=new Error(j.error||'خطأ غير معروف');er.server=true;er.auth=!!j.auth;er.conflict=!!j.conflict;er.updated=j.updated||0;throw er}
   return j;
 }
 const FLY={};
 function resSend(rec){
   return FLY[rec.id]||(FLY[rec.id]=(async()=>{
-    try{await resCall({action:'add',rec});resStore(resLoad().map(x=>x.id===rec.id?Object.assign(x,{sent:true}):x))}
-    finally{delete FLY[rec.id]}
+    const account=acctLoad(),guest=!!rec.guest;
+    const payload=guest?{action:'add',guest:true,rec}:{action:'add',token:account.token,rec};
+    try{
+      try{await resCall(payload)}
+      catch(e){
+        // لو انتهت جلسة الحساب، ما نضيّعش نتيجة الاختبار: نسجلها كزائر بالاسم المدخل.
+        if(e&&e.auth&&!guest){await resCall({action:'add',guest:true,rec})}else throw e;
+      }
+      resStore(resLoad().map(x=>x.id===rec.id?Object.assign(x,{sent:true}):x));
+    }finally{delete FLY[rec.id]}
   })());
 }
 function resFlush(){if(RESULTS_URL)resLoad().filter(x=>!x.sent).forEach(x=>resSend(x).catch(()=>{}))}
@@ -1165,10 +1204,10 @@ function saveResult(c,t,p,box){
   const field=cfg.retake?'إعادة الأسئلة الغلط':cfg.field?CATS[cfg.field]+(LVF.has(cfg.field)?' — '+({easy:'سهل',mid:'متوسط',hard:'صعب',mix:'مختلط'})[cfg.lvl]:''):'كل المجالات';
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:student,score:c,total:t,pct:p,field,
     detail:[score.mcq[1]?'اختياري '+score.mcq[0]+'/'+score.mcq[1]:'',score.txt[1]?'كتابة '+score.txt[0]+'/'+score.txt[1]:''].filter(Boolean).join('، '),date:new Date().toISOString(),used:Math.round(timeUsed),limit:quiz.length*QTIME,
-    dev:DEV.slice(0,80),asked:[...new Set(quiz.map(x=>x.q.id).filter(Boolean))].join('|'),wrong:[...new Set(missed.map(q=>q.id).filter(Boolean))].join('|'),sent:false};
+    dev:DEV.slice(0,80),asked:[...new Set(quiz.map(x=>x.q.id).filter(Boolean))].join('|'),wrong:[...new Set(missed.map(q=>q.id).filter(Boolean))].join('|'),guest:!acctLoad().token,sent:false};
   resStore(resLoad().concat(rec));picksStore(rec.id,picks);acctAutoPush();
-  if(!RESULTS_URL)return;
   const m=el('div','sub');box.append(m);
+  if(!RESULTS_URL)return;
   const plain=t=>{m.className='sub';m.style.cssText='';m.textContent=t};
   const alertBox=(t,retry)=>{
     m.className='box';m.style.cssText='background:var(--badbg);border-color:var(--bad);font-weight:700;text-align:center;line-height:1.9';
@@ -1257,6 +1296,65 @@ function showWrong(x){
   const c=el('button','btn ghost','إغلاق');c.onclick=()=>ov.remove();sh_.append(c);
   ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.append(sh_);document.body.append(ov);
 }
+function admAccounts(ov){
+  ov.replaceChildren();
+  const top=el('div','admtop'),count=el('span','badge',''),ref=el('button','btn','🔄 تحديث'),lo=el('button','btn ghost','خروج'),cl=el('button','btn ghost','✕');
+  top.append(el('b',0,'👥 حسابات الطلاب'),count,ref,lo,cl);lo.onclick=()=>admLogout(ov,'accounts');cl.onclick=admClose;
+  const body=el('div','admbody'),msg=el('div','amsg'),search=el('input','ain admbar'),list=el('div','reslist');search.placeholder='ابحث باسم المستخدم';body.append(msg,search,list);ov.append(top,body);
+  let users=[];
+  const render=()=>{
+    const f=nrm(search.value.trim()),arr=users.filter(x=>!f||nrm(x.name).includes(f));count.textContent='الحسابات: '+users.length;list.replaceChildren();
+    arr.forEach(u=>{
+      const card=el('button','rc'),head=el('div','rch'),who=el('div','rcn'),stat=el('div','rcs pass');
+      who.append(el('b',0,'👤 '+u.name),el('small','rcd','آخر دخول: '+(u.lastLogin?new Date(u.lastLogin).toLocaleString('ar-EG'):'لم يسجل دخول بعد')));
+      stat.append(el('strong',0,String(u.tests)),el('span',0,'اختبار'));head.append(who,stat);card.append(head);
+      const info=el('div','sub','إنشاء الحساب: '+(u.created?new Date(u.created).toLocaleDateString('ar-EG'):'غير معروف')+' · اضغط لعرض التفاصيل');card.append(info);
+      card.onclick=()=>admAccountDetail(ov,u);list.append(card);
+    });
+    if(!arr.length)list.append(el('div','sub',users.length?'مفيش حساب مطابق للبحث':'لا توجد حسابات مسجلة حتى الآن.'));
+  };
+  const load=async()=>{
+    msg.textContent='جاري تحميل الحسابات...';ref.disabled=true;
+    try{const j=await resCall({action:'adminUsers',token:admTok});users=j.users||[];msg.textContent='';render()}
+    catch(e){if(e.auth){keepTok('');admLogin(ov,'accounts');return}msg.textContent='تعذر تحميل الحسابات: '+e.message}
+    ref.disabled=false;
+  };
+  search.oninput=render;ref.onclick=load;load();
+}
+async function admAccountDetail(ov,u){
+  ov.replaceChildren();const top=el('div','admtop'),back=el('button','btn ghost','↩ الحسابات'),del=el('button','btn ghost','🗑️ حذف الحساب'),cl=el('button','btn ghost','✕');
+  top.append(el('b',0,'👤 '+u.name),back,del,cl);back.onclick=()=>admAccounts(ov);cl.onclick=admClose;ov.append(top);
+  const body=el('div','admbody'),msg=el('div','amsg');body.append(msg);ov.append(body);msg.textContent='جاري تحميل تفاصيل الحساب والاختبارات...';
+  del.onclick=async()=>{
+    if(!confirm('تأكيد حذف حساب «'+u.name+'» نهائيًا؟ سيتم حذف الحساب وملفه الشخصي وجلساته وكل نتائج الاختبارات المرتبطة به من قاعدة البيانات. لا يمكن التراجع.'))return;
+    del.disabled=true;msg.textContent='جاري حذف الحساب...';
+    try{const j=await resCall({action:'adminDeleteUser',token:admTok,uid:u.uid});toast('تم حذف الحساب و'+(j.removedResults||0)+' نتيجة اختبار',3500);admAccounts(ov)}
+    catch(e){if(e.auth){keepTok('');admLogin(ov,'accounts');return}msg.textContent='فشل الحذف: '+e.message;del.disabled=false}
+  };
+  try{
+    const j=await resCall({action:'adminUserDetail',token:admTok,uid:u.uid});if(!ov.isConnected)return;
+    body.replaceChildren();
+    const profile=j.profile||{},results=j.results||[],days=profile.days&&typeof profile.days==='object'?Object.keys(profile.days).length:0;
+    const flags=Array.isArray(profile.flags)?profile.flags.length:0,picks=Array.isArray(profile.picks)?profile.picks.length:0;
+    const info=el('div','rc');info.append(el('h3',0,'بيانات الحساب'));
+    const dl=el('dl','rci'),line=(k,v)=>dl.append(el('dt',0,k),el('dd',0,String(v||'—')));
+    line('اسم المستخدم',j.user.name);line('تاريخ الإنشاء',j.user.created?new Date(j.user.created).toLocaleString('ar-EG'):'—');line('آخر دخول',j.user.lastLogin?new Date(j.user.lastLogin).toLocaleString('ar-EG'):'لم يسجل دخول');line('آخر مزامنة',j.user.profileUpdated?new Date(j.user.profileUpdated).toLocaleString('ar-EG'):'لا توجد مزامنة');line('عدد الاختبارات المسجلة',results.length);line('الأسئلة المعلّمة',flags);line('جلسات/أيام نشاط محفوظة',days);line('تفاصيل اختبارات محلية محفوظة',picks);info.append(dl);body.append(info);
+    const exp=el('button','btn ghost','⬇️ تصدير بيانات الحساب');exp.onclick=()=>saveFile('account-'+j.user.name+'-details.json',JSON.stringify({user:j.user,profile:profile,results:results},null,2),'application/json',true);body.append(exp);
+    const title=el('h3',0,'📝 سجل الاختبارات ('+results.length+')');body.append(title);
+    results.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r=>{
+      const card=el('div','rc'),head=el('div','rch'),who=el('div','rcn'),score=el('div','rcs '+(r.pct>=50?'pass':'fail'));
+      who.append(el('b',0,r.field||'اختبار'),el('small','rcd',(r.date?new Date(r.date).toLocaleString('ar-EG'):'تاريخ غير معروف')+(r.detail?' · '+r.detail:'')));
+      score.append(el('strong',0,r.score+' / '+r.total),el('span',0,r.pct+'٪'));head.append(who,score);card.append(head);
+      const meta=el('dl','rci'),add=(k,v)=>{if(v!==''&&v!=null)meta.append(el('dt',0,k),el('dd',0,String(v)))};
+      add('الوقت',r.limit?fmtTime(r.used)+' من '+fmtTime(r.limit):'');add('الجهاز/المتصفح',r.dev||'');add('عدد الأسئلة المسجلة',r.asked?ids(r.asked).length:0);add('عدد الإجابات الخاطئة',r.wrong?ids(r.wrong).length:0);card.append(meta);
+      if(r.wrong){const wrong=ids(r.wrong).map(id=>QS[Number(id)-1]).filter(Boolean);if(wrong.length){const b=el('button','btn ghost rcb','عرض الأسئلة التي أخطأ فيها ('+wrong.length+')');b.onclick=()=>showWrong(r);card.append(b)}}
+      body.append(card);
+    });
+    if(!results.length)body.append(el('div','sub','لا توجد اختبارات مسجلة لهذا الحساب بعد.'));
+    const note=el('div','sub','تنبيه أمني: كلمة المرور نفسها لا تظهر للأدمن ولا تُخزَّن كنص مقروء؛ النظام يحتفظ ببصمة تحقق فقط.');body.append(note);
+  }catch(e){if(e.auth){keepTok('');admLogin(ov,'accounts');return}msg.textContent='تعذر تحميل تفاصيل الحساب: '+e.message}
+}
+
 function admResults(ov){
   ov.replaceChildren();
   const top=el('div','admtop');
@@ -1327,7 +1425,7 @@ function admResults(ov){
       const r=el('div','rc'),head=el('div','rch'),who=el('div','rcn'),box=el('div','rcs '+(x.pct>=50?'pass':'fail'));
       const d=new Date(x.date),ok=!isNaN(d);
       if(order==='top'){const n=all.indexOf(x);who.append(el('span','rck',['🥇','🥈','🥉'][n]||'#'+(n+1)))}
-      {const nm=el('div');nm.append(el('b',0,x.name));if(x.dev)nm.append(el('div','rcd','📱 '+x.dev));who.append(nm)}
+      {const nm=el('div');nm.append(el('b',0,x.name));nm.append(el('div','rcd',x.source==='زائر'?'👤 بدون حساب':'🔐 بحساب'));if(x.dev)nm.append(el('div','rcd','📱 '+x.dev));who.append(nm)}
       const num=el('strong',0,x.score+' / '+x.total);num.dir='ltr';
       box.append(num,el('span',0,x.pct+'٪'));
       head.append(who,box);r.append(head);
@@ -1336,6 +1434,7 @@ function admResults(ov){
       line('⏱️ الوقت',Number(x.limit)?fmtTime(x.used)+' من '+fmtTime(x.limit):'');
       line('📚 المجال',x.field);
       line('📝 التفاصيل',x.detail);
+      line('👤 نوع التسجيل',x.source|| (x.guest?'زائر':'بحساب'));
       line('📅 التاريخ',ok?d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'');
       line('🕒 الساعة',ok?d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'');
       const cert=el('button','btn ghost rcb','🎓 شهادة تقدير');cert.onclick=()=>certificate(x);
@@ -1393,11 +1492,11 @@ function openAdmin(view){
   const ov=el('div','adm');document.body.append(ov);
   admTokValid()?admView(ov,view):admLogin(ov,view);
 }
-function admView(ov,view){view==='results'?admResults(ov):admEditor(ov)}
+function admView(ov,view){if(view==='results')admResults(ov);else if(view==='accounts')admAccounts(ov);else admEditor(ov)}
 function admLogin(ov,view){
   ov.replaceChildren();
   const box=el('div','admbox');
-  box.append(el('h2',0,view==='results'?'🔐 دخول النتائج':'🔐 لوحة تعديل الأسئلة'));
+  box.append(el('h2',0,view==='results'?'🔐 دخول النتائج':view==='accounts'?'🔐 إدارة حسابات الطلاب':'🔐 لوحة تعديل الأسئلة'));
   const u=el('input','ain');u.placeholder='اسم المستخدم';u.autocomplete='username';u.setAttribute('autocapitalize','off');
   const p=el('input','ain');p.type='password';p.placeholder='كلمة المرور';p.autocomplete='current-password';
   const msg=el('div','amsg');
@@ -1485,7 +1584,7 @@ function admPublish(){
     try{
       const r=await fetch(location.href.split('#')[0].split('?')[0],{cache:'no-store'});
       if(!r.ok)throw new Error('تعذر قراءة ملف الموقع ('+r.status+')');
-      const out=injectData(await r.text(),admData());
+      const out=await fixCsp(injectData(await r.text(),admData()));
       saveFile('index.html',out,'text/html',false);st.className='amsg ok';st.textContent='✓ اتنزّل index.html. ارفعه على GitHub/Netlify بنفس الاسم.';
     }catch(e){st.textContent='تعذر التنزيل: '+e.message+' (لو الموقع مفتوح من ملف على جهازك، جرّب النشر عبر GitHub أو افتح الموقع من رابطه)'}
   };
@@ -1538,7 +1637,7 @@ async function ghPublish(repo,branch,path,token){
   if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error('فشل الرفع ('+r.status+') '+m)}
 }
 
-addEventListener('online',resFlush);
+addEventListener('online',resFlush);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resFlush()});setInterval(()=>{if(navigator.onLine!==false)resFlush()},60000);
 document.body.append(gearBtn(),histBtn(),starBtn(),fireBtn());
 if(!snapRestore())setup();resFlush();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
