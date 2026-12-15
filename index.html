@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PU1js4XypuQcKRRQLz8N9yTSUeUKWgi0mQJCrbmLr8c='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fakKZWJrctSxhnUNjQPAu7GmDhlLfZlzOIqWJv4XXcI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -214,6 +214,39 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #app>*:not(.nav):not(.back):not(.flagfab){animation:lyr-up .38s cubic-bezier(.2,.8,.2,1) backwards}
 #app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}#app>*:nth-child(5){animation-delay:.16s}#app>*:nth-child(n+6){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* تحسين صفحة الحساب ولوحة الأدمن */
+.account-page{min-height:calc(100vh - 112px);padding-bottom:16px}
+.account-head{display:flex;align-items:center;gap:12px;padding:12px 2px 18px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.account-head>div:first-child{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:var(--bg);font-size:27px}
+.account-head>div:nth-child(2){flex:1;min-width:0}
+.account-head b{display:block;font-size:21px}
+.account-head small{display:block;color:var(--mute);font-size:12px}
+.account-head .btn{width:auto;white-space:nowrap;font-size:13px;padding:8px 11px}
+.account-content{max-width:720px;margin:0 auto}
+.account-welcome{padding:18px;border-radius:18px;background:linear-gradient(135deg,#2f5bea,#7546d8);color:white;margin-bottom:14px;box-shadow:0 12px 28px rgba(47,91,234,.2)}
+.account-welcome strong,.account-welcome span{display:block}
+.account-welcome strong{font-size:22px}.account-welcome span{opacity:.9;font-size:14px}
+.account-content .sec{flex:1}
+.account-greeting{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:50%;transform:translateX(50%);z-index:300;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 13px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 5px 18px rgba(0,0,0,.12);font-size:13px;font-weight:800;pointer-events:none}
+.account-admin-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.account-admin-stat{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:12px;border-radius:15px;border:1px solid var(--line);background:var(--card)}
+.account-admin-stat span{grid-row:span 2;font-size:25px}.account-admin-stat b{font-size:22px;line-height:1.2;color:var(--acc)}.account-admin-stat small{color:var(--mute)}
+.account-admin-list{display:grid;grid-template-columns:1fr;gap:11px}
+.account-admin-card{display:block;width:100%;text-align:right;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;cursor:pointer;box-shadow:var(--sh1);transition:transform .15s, border-color .15s}
+.account-admin-card:active{transform:scale(.99);border-color:var(--acc)}
+.account-admin-cardtop{display:flex;align-items:center;gap:11px}
+.account-avatar{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:var(--bg);font-size:23px;flex:none}
+.account-admin-who{flex:1;min-width:0}.account-admin-who b{display:block;font-size:17px;overflow-wrap:anywhere}.account-admin-who small,.account-admin-cardfoot{color:var(--mute);font-size:12px}
+.account-admin-tests{text-align:center;min-width:64px;padding:5px 9px;border-radius:12px;background:var(--okbg);color:var(--ok)}
+.account-admin-tests strong,.account-admin-tests small{display:block}.account-admin-tests strong{font-size:21px;line-height:1.2}.account-admin-tests small{font-size:11px}
+.account-admin-cardfoot{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:9px}
+.account-admin-cardfoot b{color:var(--acc);white-space:nowrap}
+.ranking-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin:4px 0 14px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.ranking-filter>span{font-weight:800;white-space:nowrap}
+.ranking-select{flex:1;min-width:180px;margin:0;cursor:pointer}
+@media(min-width:700px){.account-admin-list{grid-template-columns:1fr 1fr}.account-content{padding:0 12px}}
+
 </style>
 </head>
 <body>
@@ -434,33 +467,40 @@ function navBar(on){
   app.append(nav);
 }
 function accountMenu(){
-  const ov=el('div','dm'),sh_=el('div','shx');
-  sh_.append(el('h2',0,'👤 حسابي'));
-  const a=acctLoad();
+  app.replaceChildren();
+  const page=el('section','account-page');
+  const head=el('div','account-head');
+  const back=el('button','btn ghost','↩ الرئيسية');
+  back.onclick=setup;
+  head.append(el('div',0,'👤'),el('div',0,'<b>حسابي</b><small>إدارة حسابك ونتائجك ومزامنتها</small>'),back);
+  page.append(head);
+  const a=acctLoad(),content=el('div','account-content');
   if(a.token){
     const L=levelInfo();
-    sh_.append(el('div','sub','أهلًا '+(a.user||'')+' — '+L.name+' · '+L.xp+' نقطة خبرة'));
-    sh_.append(levelCard());
+    const welcome=el('div','account-welcome');
+    welcome.append(el('strong',0,'أهلًا، '+(a.user||'')+' 👋'),el('span',0,L.name+' · '+L.xp+' نقطة خبرة'));
+    content.append(welcome,levelCard());
     const stats=el('div','row');
-    const count=el('div','sec','📝 '+resLoad().length+' محاولة محفوظة');
-    const flags=el('div','sec','⭐ '+loadFlags().size+' سؤال معلّم');
-    stats.append(count,flags);sh_.append(stats);
+    stats.append(el('div','sec','📝 '+resLoad().length+' محاولة محفوظة'),el('div','sec','⭐ '+loadFlags().size+' سؤال معلّم'));
+    content.append(stats);
   }else{
-    sh_.append(el('div','sub','من هنا تقدر تسجّل دخولك أو تنشئ حسابًا جديدًا، وبعد الدخول تقدر تدير بيانات حسابك ونتائجك ومزامنتها بين أجهزتك.'));
+    const intro=el('div','sec');
+    intro.append(el('h2',0,'مرحبًا بك في حسابك'),el('div','sub','سجّل الدخول أو أنشئ حسابًا جديدًا لحفظ نتائجك ومزامنة تقدمك بين أجهزتك.'));
+    content.append(intro);
   }
-  acctSection(sh_,ov);
+  // ov.remove() is intentionally a no-op: login/register dialogs open above this full page.
+  const pageHandle={remove(){}};
+  acctSection(content,pageHandle);
   if(a.token){
     const r=el('div','row');
     const hist=el('button','btn ghost','📈 سجل المحاولات');
-    hist.onclick=()=>{ov.remove();if(resLoad().length)histScreen();else toast('لسه ماعملتش أي اختبار',1800)};
+    hist.onclick=()=>{if(resLoad().length)histScreen();else toast('لسه ماعملتش أي اختبار',1800)};
     const exp=el('button','btn ghost','⬇️ تصدير بياناتي');
     exp.onclick=()=>{const payload={results:resLoad(),flags:[...loadFlags()],days:daysLoad(),settings:SETS};saveFile('my-learning-data.json',JSON.stringify(payload,null,2),'application/json',true)};
-    r.append(hist,exp);sh_.append(r);
+    r.append(hist,exp);content.append(r);
   }
-  const remember=el('div','sub','⚠️ مهم جدًا: افتكر اسم المستخدم وكلمة المرور واحفظهم في مكان آمن؛ هتحتاجهم علشان تعرف تدخل على حسابك تاني. لو نسيت كلمة المرور، مش هتقدر تسترجعها من الموقع.');
-  sh_.append(remember);
-  const close=el('button','btn','إغلاق');close.onclick=()=>ov.remove();sh_.append(close);
-  ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.append(sh_);document.body.append(ov);
+  content.append(el('div','sub','⚠️ احتفظ باسم المستخدم وكلمة المرور في مكان آمن؛ لا يمكن استرجاع كلمة المرور من الموقع.'));
+  page.append(content);app.append(page);navBar('account');
 }
 function adminMenu(){
   const ov=el('div','dm'),sh_=el('div','shx');
@@ -723,7 +763,17 @@ function goalCard(){
 /* ===== حساب الطالب (اختياري) + المستوى + المزامنة ===== */
 const ACCT_KEY='qz_acct_v1',LV_NAMES=['مبتدئ','متعلّم','نشيط','متقدّم','محترف','خبير','أسطورة'];
 function acctLoad(){try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null')||{}}catch(e){return {}}}
-function acctSet(o){try{o?localStorage.setItem(ACCT_KEY,JSON.stringify(o)):localStorage.removeItem(ACCT_KEY)}catch(e){}}
+function acctSet(o){
+  try{o?localStorage.setItem(ACCT_KEY,JSON.stringify(o)):localStorage.removeItem(ACCT_KEY)}catch(e){}
+  syncAccountGreeting();
+}
+function syncAccountGreeting(){
+  let tag=document.getElementById('account-greeting');
+  const a=acctLoad();
+  if(!a.token){if(tag)tag.remove();return}
+  if(!tag){tag=el('div','account-greeting');tag.id='account-greeting';document.body.append(tag)}
+  tag.textContent='👋 أهلًا، '+(a.user||'حسابك');
+}
 function levelInfo(){
   let xp=0;resLoad().forEach(r=>{xp+=Number(r.score)||0});
   const lv=1+Math.floor(Math.sqrt(xp/8)),cur=(lv-1)*(lv-1)*8,nx=lv*lv*8;
@@ -770,7 +820,11 @@ async function acctPull(){
     acctMerge(JSON.parse(j.data),true);await acctPush(true);acctRefresh();toast('⬇️ اتدمجت بيانات حسابك مع اللي على الجهاز ده',3500);
   }catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من حسابي',4000)}else toast('⚠️ '+(e.server?e.message:'مفيش اتصال بالنت'),3500)}
 }
-function acctRefresh(){if(app.querySelector('.cats'))setup()}
+function acctRefresh(){
+  if(app.querySelector('.account-page'))accountMenu();
+  else if(app.querySelector('.cats'))setup();
+  syncAccountGreeting();
+}
 function formDialog(title,fields,okText,submit){
   const ov=el('div','adm'),box=el('div','admbox');
   const ins=fields.map(f=>{const i=el('input','ain');i.placeholder=f.ph;if(f.pw)i.type='password';i.autocomplete=f.ac||'off';i.maxLength=f.max||64;if(f.ac==='username')i.setAttribute('autocapitalize','off');return i});
@@ -1294,16 +1348,23 @@ function admAccounts(ov){
   ov.replaceChildren();
   const top=el('div','admtop'),count=el('span','badge',''),ref=el('button','btn','🔄 تحديث'),lo=el('button','btn ghost','خروج'),cl=el('button','btn ghost','✕');
   top.append(el('b',0,'👥 حسابات الطلاب'),count,ref,lo,cl);lo.onclick=()=>admLogout(ov,'accounts');cl.onclick=admClose;
-  const body=el('div','admbody'),msg=el('div','amsg'),search=el('input','ain admbar'),list=el('div','reslist');search.placeholder='ابحث باسم المستخدم';body.append(msg,search,list);ov.append(top,body);
+  const body=el('div','admbody'),msg=el('div','amsg'),search=el('input','ain admbar'),summary=el('div','account-admin-summary'),list=el('div','account-admin-list');search.placeholder='ابحث باسم المستخدم';body.append(msg,summary,search,list);ov.append(top,body);
   let users=[];
   const render=()=>{
     const f=nrm(search.value.trim()),arr=users.filter(x=>!f||nrm(x.name).includes(f));count.textContent='الحسابات: '+users.length;list.replaceChildren();
-    arr.forEach(u=>{
-      const card=el('button','rc'),head=el('div','rch'),who=el('div','rcn'),stat=el('div','rcs pass');
-      who.append(el('b',0,'👤 '+u.name),el('small','rcd','آخر دخول: '+(u.lastLogin?new Date(u.lastLogin).toLocaleString('ar-EG'):'لم يسجل دخول بعد')));
-      stat.append(el('strong',0,String(u.tests)),el('span',0,'اختبار'));head.append(who,stat);card.append(head);
-      const info=el('div','sub','إنشاء الحساب: '+(u.created?new Date(u.created).toLocaleDateString('ar-EG'):'غير معروف')+' · اضغط لعرض التفاصيل');card.append(info);
-      card.onclick=()=>admAccountDetail(ov,u);list.append(card);
+    summary.replaceChildren();
+    const totalTests=users.reduce((n,u)=>n+(Number(u.tests)||0),0);
+    [['👥',users.length,'حساب مسجل'],['📝',totalTests,'اختبار محفوظ']].forEach(([ic,n,t])=>{
+      const tile=el('div','account-admin-stat');tile.append(el('span',0,ic),el('b',0,String(n)),el('small',0,t));summary.append(tile);
+    });
+    arr.forEach((u,i)=>{
+      const card=el('button','account-admin-card'),topline=el('div','account-admin-cardtop'),avatar=el('span','account-avatar','👤'),who=el('div','account-admin-who'),stat=el('div','account-admin-tests');
+      who.append(el('b',0,u.name),el('small',0,'عضو منذ '+(u.created?new Date(u.created).toLocaleDateString('ar-EG'):'تاريخ غير معروف')));
+      stat.append(el('strong',0,String(u.tests||0)),el('small',0,'اختبار'));
+      topline.append(avatar,who,stat);card.append(topline);
+      const foot=el('div','account-admin-cardfoot');
+      foot.append(el('span',0,'آخر دخول: '+(u.lastLogin?new Date(u.lastLogin).toLocaleString('ar-EG'):'لم يسجل دخول بعد')),el('b',0,'عرض التفاصيل ←'));
+      card.append(foot);card.onclick=()=>admAccountDetail(ov,u);list.append(card);
     });
     if(!arr.length)list.append(el('div','sub',users.length?'مفيش حساب مطابق للبحث':'لا توجد حسابات مسجلة حتى الآن.'));
   };
@@ -1388,8 +1449,14 @@ function admResults(ov){
   const renderBoard=()=>{
     const RT='إعادة الأسئلة الغلط',f=nrm(s.value.trim()),base=x=>String(x.field||'').split(' — ')[0];
     s.placeholder='ابحث باسم الطالب';list.replaceChildren();stats.replaceChildren();
-    const flds=[...new Set(rows.map(base).filter(x=>x&&x!==RT))];
-    const fb=el('div','admbar');chips(fb,[{label:'كل المجالات',v:''},...flds.map(x=>({label:x,v:x}))],i=>bf===i.v,i=>{bf=i.v;render()});list.append(fb);
+    const flds=[...new Set(rows.map(base).filter(x=>x&&x!==RT))].sort((a,b)=>a.localeCompare(b,'ar'));
+    const fb=el('label','ranking-filter');
+    fb.append(el('span',0,'📚 اختر المجال'));
+    const picker=el('select','ain ranking-select');
+    const allOpt=el('option',0,'كل المجالات');allOpt.value='';picker.append(allOpt);
+    flds.forEach(x=>{const op=el('option',0,x);op.value=x;picker.append(op)});
+    picker.value=bf;picker.onchange=()=>{bf=picker.value;render()};
+    fb.append(picker);list.append(fb);
     const g=new Map();
     rows.filter(x=>base(x)!==RT&&(!bf||base(x)===bf)).forEach(x=>{const k=nrm(x.name),e=g.get(k)||{name:x.name,sc:0,tt:0,n:0,best:0,last:0,re:0};e.sc+=Number(x.score)||0;e.tt+=Number(x.total)||0;e.n++;e.best=Math.max(e.best,Number(x.pct)||0);e.last=Math.max(e.last,+new Date(x.date)||0);g.set(k,e)});
     rows.filter(x=>base(x)===RT).forEach(x=>{const e=g.get(nrm(x.name));if(e)e.re++});
@@ -1632,7 +1699,7 @@ async function ghPublish(repo,branch,path,token){
 
 addEventListener('online',resFlush);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resFlush()});setInterval(()=>{if(navigator.onLine!==false)resFlush()},60000);
 document.body.append(gearBtn(),histBtn(),starBtn(),fireBtn());
-if(!snapRestore())setup();resFlush();
+if(!snapRestore())setup();syncAccountGreeting();resFlush();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
