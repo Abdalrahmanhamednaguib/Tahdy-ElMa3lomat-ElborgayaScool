@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ge13FopoCVSvpMMRU0U7evskZmkwLhPwYUZY9JEJoso='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wzSn5nT1J5PiuQX/kqdsRa7GQZ6tKVylSxDaglXhFCU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <meta name="description" content="تحدي المعلومات: +1000 سؤال في ١٤ مجالاً — ثقافة عامة ونحو وإنجليزي وقدرات ذهنية">
@@ -384,7 +384,7 @@ function adminMenu(){
   ov.append(sh_);document.body.append(ov);
 }
 function setup(){
-  stopTimer();clear();window.scrollTo(0,0);
+  stopTimer();clear();window.scrollTo(0,0);snapClear();examHistLeave();
   const hero=el('div','hero');
   hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+1000 سؤال وقدرات ذهنية بلا حدود'));
   const q=el('button','herobtn','⚡ اختبار سريع عشوائي');q.onclick=quickExam;hero.append(q,el('p','hint','١٠ أسئلة اختياري عشوائية من كل المجالات — دقيقة لكل سؤال'));
@@ -518,7 +518,7 @@ function backBtn(ask){
 }
 function startExam(L){
   quiz=sh(L).slice(0,MAXQ).map(q=>({q,t:cfg.mode==='mix'?(Math.random()<.5?'mcq':'txt'):cfg.mode}));
-  idx=0;score={mcq:[0,0],txt:[0,0]};missed=[];timeUsed=0;show();
+  idx=0;score={mcq:[0,0],txt:[0,0]};missed=[];timeUsed=0;examHist();show();
 }
 const FLAG_KEY='qz_flag_v1';
 function loadFlags(){try{return new Set(JSON.parse(localStorage.getItem(FLAG_KEY)||'[]'))}catch(e){return new Set()}}
@@ -607,18 +607,55 @@ function header(){
   app.append(backBtn(true),t,b);
 }
 function nextBtn(){
+  snapSave(true);
   const b=el('button','btn',idx+1<quiz.length?'السؤال التالي ←':'شوف النتيجة');
   b.style.marginTop='14px';b.onclick=()=>{idx++;idx<quiz.length?show():result()};app.append(b);
 }
-let tmr=null,timeUsed=0;
+let tmr=null,timeUsed=0,resumeStart=0,examQStart=0,examPushed=false;
 const QTIME=60;
+/* ===== حفظ الاختبار الجاري (ريفريش) + زرار رجوع الموبايل ===== */
+const SNAP_KEY='qz_exam_snap_v1';
+function snapClear(){try{localStorage.removeItem(SNAP_KEY)}catch(e){}}
+function snapSave(answered,pend){
+  try{
+    if(!quiz.length)return;
+    localStorage.setItem(SNAP_KEY,JSON.stringify({v:1,ts:Date.now(),qStart:examQStart,answered:!!answered,pend:!!pend,idx,score,timeUsed,student,
+      cfg:{field:cfg.field,mode:cfg.mode,lvl:cfg.lvl,n:cfg.n,all:cfg.all,from:cfg.from,to:cfg.to},
+      quiz:quiz.map(x=>({t:x.t,q:x.q.math?x.q:x.q.id})),
+      missed:missed.map(q=>q.math?q:q.id)}));
+  }catch(e){}
+}
+function snapRestore(){
+  let sn=null;try{sn=JSON.parse(localStorage.getItem(SNAP_KEY)||'null')}catch(e){}
+  if(!sn||sn.v!==1||!Array.isArray(sn.quiz)||!sn.quiz.length||Date.now()-sn.ts>6*3600e3||!(sn.idx>=0&&sn.idx<sn.quiz.length)){snapClear();return false}
+  const rq=x=>(x&&typeof x==='object')?x:QS[x-1];
+  const qz=sn.quiz.map(o=>({t:o.t,q:rq(o.q)}));
+  if(qz.some(o=>!o.q)){snapClear();return false}
+  quiz=qz;idx=sn.idx;score=sn.score;timeUsed=sn.timeUsed||0;student=sn.student||'';
+  missed=(sn.missed||[]).map(rq).filter(Boolean);
+  Object.assign(cfg,sn.cfg||{});
+  examHist();
+  const it=quiz[idx],go=()=>{idx++;idx<quiz.length?show():result()};
+  toast('✅ كمّلنا الاختبار من آخر سؤال وصلتله',3000);
+  if(sn.answered){if(sn.pend){score.txt[1]++;missed.push(it.q)}go();return true}
+  if(Date.now()>=sn.qStart+QTIME*1000){(it.t==='mcq'?score.mcq:score.txt)[1]++;missed.push(it.q);timeUsed+=QTIME;go();return true} // ريفريش بعد انتهاء وقت السؤال = اتحسب إجابة غلط
+  resumeStart=sn.qStart;show();return true;
+}
+function examHist(){try{if(!examPushed){examPushed=true;if(!(history.state&&history.state.qz==='exam'))history.pushState({qz:'exam'},'')}}catch(e){}}
+function examHistLeave(){try{if(examPushed){examPushed=false;history.back()}}catch(e){}}
+addEventListener('popstate',()=>{
+  if(app.querySelector('.tm')){ // إحنا جوه سؤال: الرجوع بالإصبع = نفس السهم (يسأل الأول)
+    try{history.pushState({qz:'exam'},'')}catch(e){}
+    examPushed=true;if(!document.querySelector('.dm'))askExit();
+  }else examPushed=false;
+});
 function stopTimer(){clearInterval(tmr);tmr=null}
 function show(){
   stopTimer();clear();header();
   const it=quiz[idx],q=it.q;
   const card=el('div','sec');
   let onTimeout=null,stopped=false;
-  const start=Date.now(),end=start+QTIME*1000;
+  const start=resumeStart||Date.now();resumeStart=0;examQStart=start;snapSave(false);const end=start+QTIME*1000;
   const tm=el('div','tm'),tt=el('span'),bw=el('div','tbar'),bar=el('i');bw.append(bar);tm.append(tt,bw);app.append(tm);
   const stopClock=()=>{if(stopped)return;stopped=true;stopTimer();timeUsed+=Math.min(QTIME,(Date.now()-start)/1000)};
   const late=()=>{if(stopped||Date.now()<end)return false;onTimeout();return true};
@@ -669,7 +706,7 @@ function show(){
     ta.oninput=()=>{rv.disabled=!ta.value.trim()};
     onTimeout=()=>{score.txt[1]++;timeUp()};
     rv.onclick=()=>{
-      if(late())return;stopClock();
+      if(late())return;stopClock();snapSave(true,true);
       const mine=ta.value.trim();
       ta.replaceWith(el('div','box'));
       const mb=card.querySelector('.box');mb.append(el('small',0,'إجابتك'),el('span',0,mine));
@@ -702,7 +739,7 @@ function celebrate(){
   })(t0);
 }
 function result(){
-  stopTimer();clear();document.querySelectorAll('.dm').forEach(x=>x.remove());
+  stopTimer();clear();document.querySelectorAll('.dm').forEach(x=>x.remove());snapClear();examHistLeave();
   const c=score.mcq[0]+score.txt[0],t=score.mcq[1]+score.txt[1],p=Math.round(c/t*100);
   app.append(backBtn());
   const s=el('div','sec center');
@@ -1120,7 +1157,7 @@ async function ghPublish(repo,branch,path,token){
   if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error('فشل الرفع ('+r.status+') '+m)}
 }
 
-setup();resFlush();
+if(!snapRestore())setup();resFlush();
 </script>
 </body>
 </html>
