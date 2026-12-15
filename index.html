@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zeR5nN5HtV8TIFKs1mXsJ/uigwm8lkuKDDvSZ84rAjY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3s/1WgjUKoH7NhRqvLZNQL6xbfT09bFTbRypiVVTEkw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -117,7 +117,9 @@ input.ans{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px
 .gear{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:50;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0}
 .gear2{top:calc(env(safe-area-inset-top,0px) + 58px)}
 .gear3{top:calc(env(safe-area-inset-top,0px) + 106px)}
-body:has(.tm) .gear2,body:has(.tm) .gear3{display:none}
+.gear4{top:calc(env(safe-area-inset-top,0px) + 154px)}
+.gear4[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;bottom:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8590c;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+body:has(.tm) .gear2,body:has(.tm) .gear3,body:has(.tm) .gear4{display:none}
 .shx .sub{margin:2px 0 6px;font-size:14px}
 .hrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.hrow span{min-width:92px}.hrow .bar{flex:1;margin:0}.hrow b{min-width:44px;text-align:left}
 .flag{font:inherit;font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;align-self:flex-start}
@@ -168,6 +170,8 @@ footer span{direction:rtl;unicode-bidi:isolate}
 @media (min-width:1000px){.cats{grid-template-columns:repeat(4,1fr)}}
 
 /* ===== LAYERS-v1: عمق وطبقات ===== */
+.shx{max-height:88vh;overflow-y:auto}
+.shx .row{display:flex;gap:8px;margin:6px 0}.shx .row .btn{flex:1;padding:10px 6px;font-size:14px}
 :root{--hi:rgba(255,255,255,.75);--sh1:0 1px 2px rgba(31,41,80,.06),0 12px 26px -14px rgba(31,41,80,.28);--sh2:0 2px 4px rgba(31,41,80,.08),0 22px 40px -16px rgba(47,91,234,.4);--glass:rgba(255,255,255,.72)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hi:rgba(255,255,255,.06);--sh1:0 1px 2px rgba(0,0,0,.45),0 14px 30px -14px rgba(0,0,0,.8);--sh2:0 2px 4px rgba(0,0,0,.5),0 24px 44px -16px rgba(0,0,0,.9);--glass:rgba(27,32,43,.72)}}
 :root[data-theme="dark"]{--hi:rgba(255,255,255,.06);--sh1:0 1px 2px rgba(0,0,0,.45),0 14px 30px -14px rgba(0,0,0,.8);--sh2:0 2px 4px rgba(0,0,0,.5),0 24px 44px -16px rgba(0,0,0,.9);--glass:rgba(27,32,43,.72)}
@@ -444,7 +448,7 @@ function setup(){
   const hero=el('div','hero');
   hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+1000 سؤال وقدرات ذهنية بلا حدود'));
   const q=el('button','herobtn','⚡ اختبار سريع عشوائي');q.onclick=quickExam;hero.append(q,el('p','hint','١٠ أسئلة اختياري عشوائية من كل المجالات — دقيقة لكل سؤال'));
-  app.append(hero,goalCard());
+  app.append(hero);
   app.append(el('h2','title','📂 الأقسام'));
   const grid=el('div','cats');
   Object.keys(CATS).map(Number).filter(k=>!HIDE.has(k)).forEach(k=>{
@@ -578,7 +582,7 @@ function startExam(L,retake){
 }
 const FLAG_KEY='qz_flag_v1';
 function loadFlags(){try{return new Set(JSON.parse(localStorage.getItem(FLAG_KEY)||'[]'))}catch(e){return new Set()}}
-function saveFlags(s){try{localStorage.setItem(FLAG_KEY,JSON.stringify([...s]))}catch(e){}}
+function saveFlags(s){try{localStorage.setItem(FLAG_KEY,JSON.stringify([...s]))}catch(e){}acctAutoPush()}
 const fkey=q=>q.id?('i'+q.id):('m'+q.q); // الأسئلة المتجددة (الرياضيات) ليها id=0، فبنستخدم نص السؤال
 let studySig='',posT=0,studyQ='';
 const POSK='qz_studypos_v1';
@@ -631,7 +635,7 @@ function histScreen(){
   app.append(backBtn(),el('h1',0,'📈 سجل نتائجي'),el('p','sub',R_.length+' اختبار على الجهاز ده'));
   const nt=el('div','box');nt.style.cssText='font-size:14px;line-height:1.9';
   nt.textContent='🔒 النتايج والإجابات دي محفوظة على جهازك إنت بس (جوه المتصفح ده) ومش بتتنقل لأي جهاز تاني. لو مسحت بيانات المتصفح أو غيّرت الموبايل هتختفي.';
-  app.append(nt);
+  app.append(levelCard(),nt);
   const wl=wrongNow();
   if(wl.length){
     const rb=el('button','btn','🎯 اختبرني في كل أسئلتي الغلط ('+wl.length+')');rb.style.margin='4px 0 6px';
@@ -662,6 +666,8 @@ function flagMenu(list,onReview){
   ov.append(sh_);document.body.append(ov);
 }
 const DAYS_KEY='qz_days_v1';
+let fireEl=null;
+function updFire(){if(fireEl)fireEl.dataset.n=streakOf(daysLoad())||''}
 const dayKey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 function daysLoad(){try{return JSON.parse(localStorage.getItem(DAYS_KEY)||'{}')}catch(e){return {}}}
 function streakOf(D){const g=SETS.goal||10;const d=new Date();if((D[dayKey(d)]||0)<g)d.setDate(d.getDate()-1);let n=0;while((D[dayKey(d)]||0)>=g){n++;d.setDate(d.getDate()-1)}return n}
@@ -670,6 +676,7 @@ function bump(n){
     const D=daysLoad(),k=dayKey(new Date()),g=SETS.goal||10,b=D[k]||0;D[k]=b+(n||1);
     const keys=Object.keys(D).sort();while(keys.length>150)delete D[keys.shift()];
     localStorage.setItem(DAYS_KEY,JSON.stringify(D));
+    updFire();
     if(b<g&&D[k]>=g)toast('🎯 حققت هدف النهارده! 🔥 '+streakOf(D)+' يوم ورا بعض',3500);
   }catch(e){}
 }
@@ -683,12 +690,134 @@ function goalCard(){
   m.append(el('b',0,st?st+' يوم ورا بعض':'ابدأ سلسلة أيامك — حقق هدفك النهارده'),tx,bar);
   c.append(f,m);return c;
 }
+/* ===== حساب الطالب (اختياري) + المستوى + المزامنة ===== */
+const ACCT_KEY='qz_acct_v1',LV_NAMES=['مبتدئ','متعلّم','نشيط','متقدّم','محترف','خبير','أسطورة'];
+function acctLoad(){try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null')||{}}catch(e){return {}}}
+function acctSet(o){try{o?localStorage.setItem(ACCT_KEY,JSON.stringify(o)):localStorage.removeItem(ACCT_KEY)}catch(e){}}
+function levelInfo(){
+  let xp=0;resLoad().forEach(r=>{xp+=Number(r.score)||0});
+  const lv=1+Math.floor(Math.sqrt(xp/8)),cur=(lv-1)*(lv-1)*8,nx=lv*lv*8;
+  return {xp,lv,name:LV_NAMES[Math.min(lv-1,6)],pct:Math.round((xp-cur)/(nx-cur)*100),need:nx-xp};
+}
+function levelCard(){
+  const L=levelInfo(),c=el('div','sec');c.style.cssText='display:flex;align-items:center;gap:12px';
+  const ic=el('div',0,'🏅');ic.style.fontSize='32px';
+  const m=el('div'),t=el('div','sub',L.xp+' إجابة صح · فاضل '+L.need+' للمستوى الجاي');t.style.margin='0 0 6px';
+  const bar=el('div','bar'),i=el('i');i.style.width=L.pct+'%';bar.append(i);bar.style.margin='0';m.style.flex='1';
+  m.append(el('b',0,'المستوى '+L.lv+' — '+L.name),t,bar);c.append(ic,m);return c;
+}
+function acctPack(){
+  let P=[];try{P=JSON.parse(localStorage.getItem(PK_KEY)||'[]')}catch(e){}
+  const o={v:1,ts:Date.now(),flags:[...loadFlags()],results:resLoad().slice(-200).map(r=>{const c=Object.assign({},r);delete c.sent;return c}),picks:P.slice(-15),days:daysLoad(),sets:SETS};
+  let n=15;while(JSON.stringify(o).length>350000&&n>0){n-=3;o.picks=P.slice(Math.max(P.length-Math.max(n,0),0))}
+  if(JSON.stringify(o).length>350000)o.results=o.results.slice(-100);
+  return JSON.stringify(o);
+}
+function acctMerge(o,adoptSets){
+  if(!o||typeof o!=='object')return;
+  const F=loadFlags();(Array.isArray(o.flags)?o.flags:[]).forEach(x=>{if(typeof x==='string'&&x.length<200)F.add(x)});saveFlags(F);
+  const mine=resLoad(),ids=new Set(mine.map(x=>x.id));
+  (Array.isArray(o.results)?o.results:[]).forEach(x=>{if(x&&typeof x.id==='string'&&!ids.has(x.id)){ids.add(x.id);mine.push(Object.assign({},x,{sent:true}))}});
+  mine.sort((a,b)=>new Date(a.date)-new Date(b.date));resStore(mine);
+  try{const P=JSON.parse(localStorage.getItem(PK_KEY)||'[]'),pid=new Set(P.map(x=>x.id));(Array.isArray(o.picks)?o.picks:[]).forEach(x=>{if(x&&typeof x.id==='string'&&!pid.has(x.id)){pid.add(x.id);P.push(x)}});localStorage.setItem(PK_KEY,JSON.stringify(P.slice(-40)))}catch(e){}
+  try{const D=daysLoad();Object.keys(o.days||{}).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k))D[k]=Math.max(D[k]||0,Number(o.days[k])||0)});localStorage.setItem(DAYS_KEY,JSON.stringify(D))}catch(e){}
+  if(adoptSets&&o.sets&&typeof o.sets==='object'){['time','fz','vib','fx','goal'].forEach(k=>{if(typeof o.sets[k]==='number')SETS[k]=o.sets[k]});saveSets()}
+}
+let acctTimer=0;
+async function acctPush(silent){
+  clearTimeout(acctTimer);
+  const a=acctLoad();if(!a.token||!RESULTS_URL||navigator.onLine===false)return false;
+  try{const j=await resCall({action:'profileSave',token:a.token,data:acctPack()});a.saved=j.updated||Date.now();acctSet(a);if(!silent)toast('☁️ اتحفظت بياناتك',2000);return true}
+  catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من ⚙️',4000)}else if(!silent)toast('⚠️ ما اتحفظتش: '+e.message,4000);return false}
+}
+function acctAutoPush(){if(!acctLoad().token)return;clearTimeout(acctTimer);acctTimer=setTimeout(()=>acctPush(true),2500)}
+async function acctPull(){
+  const a=acctLoad();if(!a.token)return;
+  try{
+    const j=await resCall({action:'profileLoad',token:a.token});
+    if(!j.data){toast('مفيش بيانات محفوظة على حسابك لسه',3000);return}
+    acctMerge(JSON.parse(j.data),true);await acctPush(true);acctRefresh();toast('⬇️ اتدمجت بيانات حسابك مع اللي على الجهاز ده',3500);
+  }catch(e){if(e.auth){acctSet(null);toast('الجلسة انتهت — سجّل دخول تاني من ⚙️',4000)}else toast('⚠️ '+(e.server?e.message:'مفيش اتصال بالنت'),3500)}
+}
+function acctRefresh(){if(app.querySelector('.cats'))setup()}
+function formDialog(title,fields,okText,submit){
+  const ov=el('div','adm'),box=el('div','admbox');
+  const ins=fields.map(f=>{const i=el('input','ain');i.placeholder=f.ph;if(f.pw)i.type='password';i.autocomplete=f.ac||'off';i.maxLength=f.max||64;if(f.ac==='username')i.setAttribute('autocapitalize','off');return i});
+  const msg=el('div','amsg'),go=el('button','btn',okText),cl=el('button','btn ghost','إلغاء');
+  const run=async()=>{go.disabled=true;msg.textContent='جاري...';try{await submit(ins.map(i=>i.value),ov)}catch(e){msg.textContent=e.server?e.message:(e.msg||'مفيش اتصال بالنت — حاول تاني');go.disabled=false}};
+  go.onclick=run;ins.forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')run()});cl.onclick=()=>ov.remove();
+  box.append(el('h2',0,title),...ins,go,cl,msg);ov.append(box);document.body.append(ov);setTimeout(()=>ins[0].focus(),50);
+}
+function acctRegister(){
+  formDialog('🆕 إنشاء حساب',[{ph:'اسم المستخدم (3-24 حرف)',ac:'username',max:24},{ph:'كلمة السر (6 أحرف على الأقل)',pw:1,ac:'new-password'},{ph:'أعد كتابة كلمة السر',pw:1,ac:'new-password'}],'إنشاء الحساب',async([u,p,p2],ov)=>{
+    if(p!==p2)throw{msg:'كلمتين السر مش متطابقين'};
+    const j=await resCall({action:'userRegister',user:u.trim(),pass:p});
+    acctSet({user:j.display,token:j.token});await acctPush(true);ov.remove();acctRefresh();toast('🎉 اتعمل حسابك وبياناتك اتحفظت. افتكر كلمة السر — مفيش طريقة لاسترجاعها.',5000);
+  });
+}
+function acctLogin(){
+  formDialog('🔑 تسجيل دخول',[{ph:'اسم المستخدم',ac:'username',max:24},{ph:'كلمة السر',pw:1,ac:'current-password'}],'دخول',async([u,p],ov)=>{
+    const j=await resCall({action:'userLogin',user:u.trim(),pass:p});
+    acctSet({user:j.display,token:j.token});
+    if(j.data){try{acctMerge(JSON.parse(j.data),true)}catch(e){}}
+    await acctPush(true);ov.remove();acctRefresh();toast('✅ سجّلت دخول'+(j.data?' واتحمّلت بياناتك':''),3500);
+  });
+}
+function acctChangePass(){
+  formDialog('🔒 تغيير كلمة السر',[{ph:'كلمة السر الحالية',pw:1,ac:'current-password'},{ph:'كلمة السر الجديدة',pw:1,ac:'new-password'},{ph:'أعد كتابة الجديدة',pw:1,ac:'new-password'}],'تغيير',async([o,n,n2],ov)=>{
+    if(n!==n2)throw{msg:'كلمتين السر الجديدين مش متطابقين'};
+    const a=acctLoad(),j=await resCall({action:'userChangePass',token:a.token,pass:o,newPass:n});
+    a.token=j.token;acctSet(a);ov.remove();toast('✅ اتغيّرت كلمة السر',3000);
+  });
+}
+function acctDelete(){
+  formDialog('🗑️ حذف الحساب نهائيًا',[{ph:'اكتب كلمة السر للتأكيد',pw:1,ac:'current-password'}],'احذف حسابي',async([p],ov)=>{
+    await resCall({action:'userDelete',token:acctLoad().token,pass:p});
+    acctSet(null);ov.remove();acctRefresh();toast('اتحذف حسابك من قاعدة البيانات. بياناتك لسه على الجهاز ده.',4500);
+  });
+}
+function acctSection(sh_,ov){
+  const a=acctLoad(),d=el('div'),row=()=>el('div','row');
+  d.append(el('div','sub','👤 حسابي (اختياري)'));
+  if(!RESULTS_URL){d.append(el('div','sub','قاعدة البيانات مش مربوطة لسه.'));sh_.append(d);return}
+  if(!a.token){
+    d.append(el('div','sub','اعمل حساب علشان نتايجك ومستواك وأسئلتك المعلّمة تتحفظ وتقدر ترجعها من أي جهاز. مش لازم حساب علشان تختبر.'));
+    const r=row(),b1=el('button','btn','🆕 إنشاء حساب'),b2=el('button','btn ghost','🔑 دخول');
+    b1.onclick=()=>{ov.remove();acctRegister()};b2.onclick=()=>{ov.remove();acctLogin()};r.append(b1,b2);d.append(r);
+  }else{
+    const L=levelInfo();
+    d.append(el('div','sub','✅ '+a.user+' · المستوى '+L.lv+' ('+L.name+')'+(a.saved?' · آخر حفظ '+new Date(a.saved).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'')));
+    const r1=row(),s1=el('button','btn','☁️ احفظ بياناتي'),s2=el('button','btn ghost','⬇️ استرجع بياناتي');
+    s1.onclick=async()=>{s1.disabled=true;await acctPush(false);s1.disabled=false};s2.onclick=async()=>{s2.disabled=true;await acctPull();s2.disabled=false};r1.append(s1,s2);
+    const r2=row(),c1=el('button','btn ghost','🔒 كلمة السر'),c2=el('button','btn ghost','🚪 خروج'),c3=el('button','btn ghost','🗑️ حذف');
+    c1.onclick=()=>{ov.remove();acctChangePass()};c2.onclick=()=>{acctSet(null);ov.remove();acctRefresh();toast('اتسجّل خروجك. بياناتك لسه على الجهاز ده.',3000)};c3.onclick=()=>{ov.remove();acctDelete()};
+    r2.append(c1,c2,c3);d.append(r1,r2);
+  }
+  sh_.append(d);
+}
+
 function vibe(ok){try{if(SETS.vib&&navigator.vibrate)navigator.vibrate(ok?30:[60,40,60])}catch(e){}}
 function histBtn(){const b=el('button','gear gear2','📈');b.setAttribute('aria-label','سجل نتائجي');b.onclick=()=>{if(!resLoad().length){toast('لسه ماعملتش أي اختبار',1800);return}histScreen()};return b}
+function fireMenu(){
+  const D=daysLoad(),g=SETS.goal||10,t=D[dayKey(new Date())]||0,st=streakOf(D);
+  const ov=el('div','dm'),sh_=el('div','shx');
+  sh_.append(el('h2',0,st?'🔥 '+st+' يوم ورا بعض':'🎯 ابدأ سلسلة أيامك'));
+  const tx=el('div','sub',t>=g?'✅ حققت هدف النهارده ('+t+' سؤال)':'النهارده: '+t+' / '+g+' سؤال — كمّل علشان السلسلة تفضل');tx.style.margin='0 0 6px';
+  const bar=el('div','bar'),i=el('i');i.style.width=Math.min(100,t/g*100)+'%';bar.append(i);bar.style.margin='0 0 12px';
+  const row=el('div');row.style.cssText='display:flex;justify-content:space-between;gap:4px;margin:4px 0 14px;text-align:center';
+  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const n=D[dayKey(d)]||0,c=el('div');c.style.cssText='flex:1;font-size:12px;color:var(--mute)';
+    const dot=el('div',0,n>=g?'🔥':n?'🔸':'⚪');dot.style.cssText='font-size:20px;margin-bottom:2px';c.append(dot,el('div',0,d.toLocaleDateString('ar-EG',{weekday:'short'})),el('div',0,String(n)));row.append(c)}
+  const gl=el('div','sub','🎯 هدفك اليومي (عدد الأسئلة)');gl.style.margin='0 0 6px';
+  const gb=el('div');chips(gb,[{label:'5',v:5},{label:'10',v:10},{label:'20',v:20},{label:'30',v:30}],x=>g===x.v,x=>{SETS.goal=x.v;saveSets();updFire();ov.remove();fireMenu()});
+  const c=el('button','btn','تمام');c.style.marginTop='12px';c.onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  sh_.append(tx,bar,row,gl,gb,c);ov.append(sh_);document.body.append(ov);
+}
+function fireBtn(){const b=el('button','gear gear4','🔥');b.setAttribute('aria-label','سلسلة الأيام');b.onclick=fireMenu;fireEl=b;updFire();return b}
 function starBtn(){const b=el('button','gear gear3','⭐');b.setAttribute('aria-label','أسئلتي المعلّمة');b.onclick=()=>{const fl=flaggedAll();if(!fl.length){toast('لسه ما علّمتش أي سؤال ⭐',1800);return}study(fl,'one',true,fl,true)};return b}
 function gearBtn(){const b=el('button','gear','⚙️');b.setAttribute('aria-label','الإعدادات');b.onclick=settingsMenu;return b}
 function settingsMenu(){
-  const ov=el('div','dm'),sh_=el('div','shx');sh_.append(el('h2',0,'⚙️ الإعدادات'));
+  const ov=el('div','dm'),sh_=el('div','shx');sh_.append(el('h2',0,'⚙️ الإعدادات'));acctSection(sh_,ov);
   const sec=(t,items,get,set)=>{const d=el('div');d.append(el('div','sub',t));chips(d,items,i=>get()===i.v,i=>set(i.v));sh_.append(d)};
   sec('🔠 حجم الخط',[{label:'عادي',v:0},{label:'كبير',v:1},{label:'كبير جدًا',v:2}],()=>SETS.fz||0,v=>{SETS.fz=v;saveSets()});
   if(app.querySelector('.tm')){const d=el('div');d.append(el('div','sub','⏱️ وقت كل سؤال: مقفول أثناء الاختبار 🔒'));sh_.append(d)}
@@ -984,7 +1113,7 @@ function resStore(a){try{localStorage.setItem(RES_KEY,JSON.stringify(a.slice(-50
 async function resCall(body){
   const r=await fetch(RESULTS_URL,{method:'POST',body:JSON.stringify(body)});
   const j=await r.json();
-  if(!j.ok){const er=new Error(j.error||'خطأ غير معروف');er.server=true;throw er}
+  if(!j.ok){const er=new Error(j.error||'خطأ غير معروف');er.server=true;er.auth=!!j.auth;throw er}
   return j;
 }
 const FLY={};
@@ -996,8 +1125,9 @@ function resSend(rec){
 }
 function resFlush(){if(RESULTS_URL)resLoad().filter(x=>!x.sent).forEach(x=>resSend(x).catch(()=>{}))}
 function askName(done){
+  const ac=acctLoad();if(ac.user&&ac.token){student=ac.user;done();return} // مسجّل دخول: الموقع عارف اسمه
   const ov=el('div','adm'),box=el('div','admbox');
-  const inp=el('input','ain');inp.placeholder='اكتب اسمك';inp.maxLength=60;
+  const inp=el('input','ain');inp.placeholder='اكتب اسمك';inp.maxLength=60;inp.value=acctLoad().user||'';
   const msg=el('div','amsg'),go=el('button','btn','ابدأ الاختبار'),cl=el('button','btn ghost','إلغاء');
   const run=()=>{const n=inp.value.trim().replace(/\s+/g,' ');if(n.length<2){msg.textContent='لازم تكتب اسمك الأول';return}student=n;ov.remove();done()};
   go.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter')run()};cl.onclick=()=>ov.remove();
@@ -1036,7 +1166,7 @@ function saveResult(c,t,p,box){
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:student,score:c,total:t,pct:p,field,
     detail:[score.mcq[1]?'اختياري '+score.mcq[0]+'/'+score.mcq[1]:'',score.txt[1]?'كتابة '+score.txt[0]+'/'+score.txt[1]:''].filter(Boolean).join('، '),date:new Date().toISOString(),used:Math.round(timeUsed),limit:quiz.length*QTIME,
     dev:DEV.slice(0,80),asked:[...new Set(quiz.map(x=>x.q.id).filter(Boolean))].join('|'),wrong:[...new Set(missed.map(q=>q.id).filter(Boolean))].join('|'),sent:false};
-  resStore(resLoad().concat(rec));picksStore(rec.id,picks);
+  resStore(resLoad().concat(rec));picksStore(rec.id,picks);acctAutoPush();
   if(!RESULTS_URL)return;
   const m=el('div','sub');box.append(m);
   const plain=t=>{m.className='sub';m.style.cssText='';m.textContent=t};
@@ -1409,7 +1539,7 @@ async function ghPublish(repo,branch,path,token){
 }
 
 addEventListener('online',resFlush);
-document.body.append(gearBtn(),histBtn(),starBtn());
+document.body.append(gearBtn(),histBtn(),starBtn(),fireBtn());
 if(!snapRestore())setup();resFlush();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
