@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIJPtP2eY9RMS3QOqt/qah2yGtM031jj41IkwHkYwnY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NKsKAOmC/kSQ1QhFHSKfhayz9FoctTcrlezJ7CYFNGY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -116,7 +116,8 @@ input.ans{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px
 .sec,.sc{zoom:var(--fz,1)}
 .gear{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:50;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0}
 .gear2{top:calc(env(safe-area-inset-top,0px) + 58px)}
-body:has(.tm) .gear2{display:none}
+.gear3{top:calc(env(safe-area-inset-top,0px) + 106px)}
+body:has(.tm) .gear2,body:has(.tm) .gear3{display:none}
 .shx .sub{margin:2px 0 6px;font-size:14px}
 .hrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.hrow span{min-width:92px}.hrow .bar{flex:1;margin:0}.hrow b{min-width:44px;text-align:left}
 .flag{font:inherit;font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;align-self:flex-start}
@@ -165,6 +166,50 @@ footer span{direction:rtl;unicode-bidi:isolate}
 .dm{align-items:center}.shx{border-radius:18px}
 }
 @media (min-width:1000px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== LAYERS-v1: عمق وطبقات ===== */
+:root{--hi:rgba(255,255,255,.75);--sh1:0 1px 2px rgba(31,41,80,.06),0 12px 26px -14px rgba(31,41,80,.28);--sh2:0 2px 4px rgba(31,41,80,.08),0 22px 40px -16px rgba(47,91,234,.4);--glass:rgba(255,255,255,.72)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hi:rgba(255,255,255,.06);--sh1:0 1px 2px rgba(0,0,0,.45),0 14px 30px -14px rgba(0,0,0,.8);--sh2:0 2px 4px rgba(0,0,0,.5),0 24px 44px -16px rgba(0,0,0,.9);--glass:rgba(27,32,43,.72)}}
+:root[data-theme="dark"]{--hi:rgba(255,255,255,.06);--sh1:0 1px 2px rgba(0,0,0,.45),0 14px 30px -14px rgba(0,0,0,.8);--sh2:0 2px 4px rgba(0,0,0,.5),0 24px 44px -16px rgba(0,0,0,.9);--glass:rgba(27,32,43,.72)}
+/* الطبقة 0: خلفية متدرجة */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 38% at 92% -6%,color-mix(in srgb,var(--acc) 24%,transparent),transparent 72%),radial-gradient(50% 34% at -4% 28%,rgba(123,63,228,.15),transparent 72%),radial-gradient(60% 40% at 55% 112%,rgba(31,157,99,.11),transparent 72%)}
+/* الطبقة 1: الكروت */
+.sec,.sc,.rc,.st,.cat,.admrow{background-image:linear-gradient(180deg,var(--hi),transparent 55%);box-shadow:var(--sh1),inset 0 1px 0 var(--hi);transition:transform .18s ease,box-shadow .18s ease}
+.cat{box-shadow:var(--sh1),inset 0 1px 0 var(--hi),0 12px 22px -14px hsl(var(--h) 70% 48%/.65)}
+.cat i{box-shadow:inset 0 -3px 6px rgba(0,0,0,.07),0 6px 12px -5px hsl(var(--h) 70% 45%/.55)}
+@media (hover:hover){.cat:hover,.sc:not(.one):hover{transform:translateY(-4px);box-shadow:var(--sh2),inset 0 1px 0 var(--hi)}}
+/* بطاقات متراصّة (كارت فوق كارت) */
+.sc.one{margin-bottom:30px;box-shadow:var(--sh1),inset 0 1px 0 var(--hi),0 9px 0 -4px var(--card),0 10px 0 -4px var(--line),0 18px 0 -8px var(--card),0 19px 0 -8px var(--line)}
+/* الطبقة 2: الهيرو */
+.hero{margin-bottom:34px;overflow:hidden;box-shadow:0 2px 4px rgba(47,91,234,.25),0 26px 46px -18px rgba(91,63,228,.65),inset 0 1px 0 rgba(255,255,255,.35)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:230px;height:230px;top:-100px;left:-70px;background:radial-gradient(circle,rgba(255,255,255,.3),transparent 66%)}
+.hero::after{width:270px;height:270px;bottom:-140px;right:-80px;background:radial-gradient(circle,rgba(255,255,255,.17),transparent 66%)}
+.hero>*{position:relative;z-index:1}
+.herobtn{box-shadow:0 8px 18px -8px rgba(0,0,0,.45),inset 0 -2px 0 rgba(47,91,234,.15)}
+/* الأزرار والاختيارات */
+.btn:not(.ghost):not(.yes):not(.no){background-image:linear-gradient(180deg,rgba(255,255,255,.22),transparent 60%);box-shadow:0 10px 18px -8px color-mix(in srgb,var(--acc) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn,.opt,.chip{transition:transform .12s ease,box-shadow .18s ease,background-color .18s ease}
+.btn:not(:disabled):active,.opt:not(:disabled):active,.chip:active{transform:translateY(1px) scale(.985)}
+.btn.ghost{box-shadow:var(--sh1)}
+.opt{background-image:linear-gradient(180deg,var(--hi),transparent);box-shadow:0 1px 2px rgba(31,41,80,.08),0 6px 12px -8px rgba(31,41,80,.3)}
+.chip{box-shadow:0 1px 2px rgba(31,41,80,.06)}
+.chip.on{box-shadow:0 8px 16px -8px color-mix(in srgb,var(--acc) 80%,transparent)}
+.big{text-shadow:0 8px 24px color-mix(in srgb,var(--acc) 40%,transparent)}
+.bar,.tbar{box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+/* الطبقة 3: عناصر طايرة */
+.nav{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 -10px 30px -12px rgba(0,0,0,.28)}
+.gear,.back{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--sh1)}
+.flagfab{box-shadow:0 12px 24px -8px rgba(224,168,0,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.dm{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.shx{box-shadow:0 -18px 50px -10px rgba(0,0,0,.45),inset 0 1px 0 var(--hi);animation:lyr-sheet .26s cubic-bezier(.2,.8,.2,1)}
+.toast{box-shadow:0 14px 34px -10px rgba(0,0,0,.5)}
+/* دخول الشاشات طبقة ورا طبقة */
+@keyframes lyr-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lyr-sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#app>*:not(.nav):not(.back):not(.flagfab){animation:lyr-up .38s cubic-bezier(.2,.8,.2,1) backwards}
+#app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}#app>*:nth-child(5){animation-delay:.16s}#app>*:nth-child(n+6){animation-delay:.2s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -400,8 +445,6 @@ function setup(){
   hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+1000 سؤال وقدرات ذهنية بلا حدود'));
   const q=el('button','herobtn','⚡ اختبار سريع عشوائي');q.onclick=quickExam;hero.append(q,el('p','hint','١٠ أسئلة اختياري عشوائية من كل المجالات — دقيقة لكل سؤال'));
   app.append(hero);
-  const fl=flaggedAll();
-  if(fl.length){const hb=el('button','hmflag','⭐ أسئلتي المعلّمة ('+fl.length+') — راجع أو اختبر أو اطبع');hb.onclick=()=>study(fl,'one',true,fl,true);app.append(hb)}
   app.append(el('h2','title','📂 الأقسام'));
   const grid=el('div','cats');
   Object.keys(CATS).map(Number).filter(k=>!HIDE.has(k)).forEach(k=>{
@@ -620,6 +663,7 @@ function flagMenu(list,onReview){
 }
 function vibe(ok){try{if(SETS.vib&&navigator.vibrate)navigator.vibrate(ok?30:[60,40,60])}catch(e){}}
 function histBtn(){const b=el('button','gear gear2','📈');b.setAttribute('aria-label','سجل نتائجي');b.onclick=()=>{if(!resLoad().length){toast('لسه ماعملتش أي اختبار',1800);return}histScreen()};return b}
+function starBtn(){const b=el('button','gear gear3','⭐');b.setAttribute('aria-label','أسئلتي المعلّمة');b.onclick=()=>{const fl=flaggedAll();if(!fl.length){toast('لسه ما علّمتش أي سؤال ⭐',1800);return}study(fl,'one',true,fl,true)};return b}
 function gearBtn(){const b=el('button','gear','⚙️');b.setAttribute('aria-label','الإعدادات');b.onclick=settingsMenu;return b}
 function settingsMenu(){
   const ov=el('div','dm'),sh_=el('div','shx');sh_.append(el('h2',0,'⚙️ الإعدادات'));
@@ -1303,7 +1347,7 @@ async function ghPublish(repo,branch,path,token){
 }
 
 addEventListener('online',resFlush);
-document.body.append(gearBtn(),histBtn());
+document.body.append(gearBtn(),histBtn(),starBtn());
 if(!snapRestore())setup();resFlush();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
