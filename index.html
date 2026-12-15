@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0MSmSJf78kCHBUcjgABlUtaJrtAbMlZH0igd2kzRf0s='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZSpQvHmvcW491lnteu0EwFemgEWfZURRf1wckK2wNZ0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1492,7 +1492,7 @@ async function admAccountDetail(ov,u){
     const title=el('h3',0,'📝 سجل الاختبارات ('+results.length+')');body.append(title);
     results.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r=>{
       const card=el('div','rc'),head=el('div','rch'),who=el('div','rcn'),score=el('div','rcs '+(r.pct>=50?'pass':'fail'));
-      who.append(el('b',0,r.field||'اختبار'),el('small','rcd',(r.date?new Date(r.date).toLocaleString('ar-EG'):'تاريخ غير معروف')+(r.detail?' · '+r.detail:'')));
+      who.append(el('b',0,r.field||'اختبار'),el('small','rcd',(r.date?new Date(r.date).toLocaleString('ar-EG'):'تاريخ غير معروف')+(r.detail?' · '+r.detail:'')+(r.source?' · '+r.source:'')));
       score.append(el('strong',0,r.score+' / '+r.total),el('span',0,r.pct+'٪'));head.append(who,score);card.append(head);
       const meta=el('dl','rci'),add=(k,v)=>{if(v!==''&&v!=null)meta.append(el('dt',0,k),el('dd',0,String(v)))};
       add('الوقت',r.limit?fmtTime(r.used)+' من '+fmtTime(r.limit):'');add('الجهاز/المتصفح',r.dev||'');add('عدد الأسئلة المسجلة',r.asked?ids(r.asked).length:0);add('عدد الإجابات الخاطئة',r.wrong?ids(r.wrong).length:0);card.append(meta);
