@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MMMgLfmgMv1TCyEaALe+r/7TyHpKOXnSk327TyhN+Tk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ge13FopoCVSvpMMRU0U7evskZmkwLhPwYUZY9JEJoso='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <meta name="description" content="تحدي المعلومات: +1000 سؤال في ١٤ مجالاً — ثقافة عامة ونحو وإنجليزي وقدرات ذهنية">
@@ -115,9 +115,11 @@ input.ans{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px
 .flag.on{background:#fff4d6;border-color:#e0a800;color:#7a5600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flag.on{background:#3a3115;border-color:#e0b43a;color:#ffd666}}
 :root[data-theme="dark"] .flag.on{background:#3a3115;border-color:#e0b43a;color:#ffd666}
-.flagbar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:15;display:flex;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-.flagbar b{flex:1;font-size:14px}
-.flagbar .btn{width:auto;font-size:14px;padding:8px 12px}
+.flagfab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:30;font:inherit;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;border:0;background:#e0a800;color:#2a1d00;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+.flagfab:active{transform:scale(.96)}
+.hmflag{display:block;width:100%;text-align:right;font:inherit;font-weight:700;padding:13px 14px;margin:0 0 14px;border-radius:14px;border:1.5px solid #e0a800;background:#fff4d6;color:#7a5600;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hmflag{background:#3a3115;color:#ffd666;border-color:#e0b43a}}
+:root[data-theme="dark"] .hmflag{background:#3a3115;color:#ffd666;border-color:#e0b43a}
 .sc.one .q{margin:6px 0}
 .sc.one .a{font-size:20px}
 .hero{background:linear-gradient(135deg,#2f5bea,#7b3fe4);color:#fff;border-radius:24px;padding:22px 18px;text-align:center;margin-bottom:18px;box-shadow:0 10px 26px rgba(47,91,234,.3)}
@@ -386,7 +388,10 @@ function setup(){
   const hero=el('div','hero');
   hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+1000 سؤال وقدرات ذهنية بلا حدود'));
   const q=el('button','herobtn','⚡ اختبار سريع عشوائي');q.onclick=quickExam;hero.append(q,el('p','hint','١٠ أسئلة اختياري عشوائية من كل المجالات — دقيقة لكل سؤال'));
-  app.append(hero,el('h2','title','📂 الأقسام'));
+  app.append(hero);
+  const fl=flaggedAll();
+  if(fl.length){const hb=el('button','hmflag','⭐ أسئلتي المعلّمة ('+fl.length+') — راجع أو اختبر أو اطبع');hb.onclick=()=>study(fl,'one',true,fl,true);app.append(hb)}
+  app.append(el('h2','title','📂 الأقسام'));
   const grid=el('div','cats');
   Object.keys(CATS).map(Number).filter(k=>!HIDE.has(k)).forEach(k=>{
     const c=el('button','cat');c.style.setProperty('--h',(k*47)%360);
@@ -519,13 +524,26 @@ const FLAG_KEY='qz_flag_v1';
 function loadFlags(){try{return new Set(JSON.parse(localStorage.getItem(FLAG_KEY)||'[]'))}catch(e){return new Set()}}
 function saveFlags(s){try{localStorage.setItem(FLAG_KEY,JSON.stringify([...s]))}catch(e){}}
 const fkey=q=>q.id?('i'+q.id):('m'+q.q); // الأسئلة المتجددة (الرياضيات) ليها id=0، فبنستخدم نص السؤال
-function study(L,style,rev,orig){
+function flaggedAll(){const F=loadFlags();return QS.filter(q=>F.has('i'+q.id)&&!NOSTUDY.has(q.c))}
+function flagMenu(list,onReview){
+  const ov=el('div','dm'),sh_=el('div','shx');
+  sh_.append(el('h2',0,'⭐ الأسئلة المعلّمة ('+list.length+')'));
+  const mk=(label,fn,ghost)=>{const b=el('button','btn'+(ghost?' ghost':''),label);b.onclick=()=>{ov.remove();fn()};sh_.append(b)};
+  const sorted=()=>list.slice().sort((x,y)=>x.id-y.id);
+  if(onReview)mk('🔁 راجع المعلّمة بس',onReview);
+  mk('📝 اختبار في المعلّمة بس',()=>askName(()=>startExam(list)),!!onReview);
+  mk('🖨️ طباعة المعلّمة',()=>printFlow(sorted()),true);
+  const c=el('button','btn ghost','إغلاق');c.onclick=()=>ov.remove();sh_.append(c);
+  ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  ov.append(sh_);document.body.append(ov);
+}
+function study(L,style,rev,orig,home){
   const full=orig||L;L=L.filter(q=>!NOSTUDY.has(q.c));
   const FL=loadFlags();
   if(!L.length){setup();return}
   clear();
   const all=L.length>=QS.length;
-  const bk=backBtn();if(rev)bk.onclick=()=>study(orig,style);
+  const bk=backBtn();if(rev)bk.onclick=()=>home?setup():study(orig,style);
   app.append(bk,el('h1',0,rev?'⭐ مراجعة الأسئلة المعلّمة':'📖 مذاكرة'),el('p','sub',rev?(L.length+' سؤال علّمتهم — دوس «✅ حفظتها» على اللي اتثبّت'):(L.length+' سؤال'+(all?' — كل الأسئلة':'')+' — دول نفس الأسئلة اللي هتتسأل فيها')));
   if(full.length>L.length)app.append(el('p','sub','أسئلة النحو واللغة الإنجليزية غير متاحة للمذاكرة، وهتظهر لك في الاختبار بس.'));
   const s=el('div','sec');s.append(el('h2',0,'طريقة العرض'));
@@ -534,16 +552,14 @@ function study(L,style,rev,orig){
   const box=el('div');app.append(box);
   const badge=q=>el('span','badge',ICON[q.c]+' '+CATS[q.c]+(q.n?' · #'+q.n:(q.lvl?' · '+q.lvl:'')));
   let cur=0;
-  const fbar=el('div','flagbar'),fcount=el('b'),fgo=el('button','btn','🔁 راجع المعلّمة بس');
+  const fab=el('button','flagfab');
   const flaggedList=()=>L.filter(q=>FL.has(fkey(q)));
   function updBar(){
     const n=flaggedList().length;
-    fcount.textContent=rev?('⭐ فاضل '+n+' للمراجعة'):('⭐ معلّم: '+n);
-    fgo.style.display=(!rev&&n)?'':'none';
-    fbar.style.display=(rev||n)?'':'none';
+    fab.textContent=rev?('⭐ '+n+' للمراجعة'):('⭐ المعلّمة ('+n+')');
+    fab.style.display=n?'':'none';
   }
-  fgo.onclick=()=>{const f=flaggedList();if(f.length)study(f,'one',true,full)};
-  fbar.append(fcount,fgo);
+  fab.onclick=()=>{const f=flaggedList();if(f.length)flagMenu(f,rev?null:()=>study(f,'one',true,full))};
   function flagBtn(q,after){
     const b=el('button','flag');
     const paint=()=>{const on=FL.has(fkey(q));b.classList.toggle('on',on);b.textContent=rev?'✅ حفظتها':(on?'⭐ معلّم للمراجعة':'☆ علّم للمراجعة')};
@@ -579,9 +595,9 @@ function study(L,style,rev,orig){
       render();box.append(c,nav);
     }
   }
-  function doneRev(){toast('🎉 خلّصت كل الأسئلة المعلّمة!',3500);study(full,style)}
-  draw();updBar();app.append(fbar);
-  const go=el('button','btn','✅ خلصت مذاكرة، ابدأ الاختبار');go.style.marginTop='18px';go.onclick=()=>askName(()=>startExam(full));
+  function doneRev(){toast('🎉 خلّصت كل الأسئلة المعلّمة!',3500);home?setup():study(full,style)}
+  draw();updBar();app.append(fab);
+  const go=el('button','btn','✅ خلصت مذاكرة، ابدأ الاختبار');go.style.marginTop='18px';go.style.marginBottom='64px';go.onclick=()=>askName(()=>startExam(full));
   app.append(go);
 }
 function header(){
