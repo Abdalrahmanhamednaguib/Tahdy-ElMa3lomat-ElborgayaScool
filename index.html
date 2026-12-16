@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yJmUxxB/e1Mm/1xsUULFRRF1OQmytkJ2cfhzPff7X6A='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5s32hQc4grINJbJPGfY1zEm1Xh1V6JVYwhl8Vc/NysY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -258,6 +258,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .account-profile-identity small{display:block;color:var(--mute);font-size:12px}
 .account-profile-identity strong{display:block;font-size:19px;overflow-wrap:anywhere}
 .account-profile-status{font-size:11px;color:var(--ok);font-weight:800;white-space:nowrap}
+.account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.account-stat{display:grid;justify-items:center;gap:2px;padding:12px 6px;border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--sh1);text-align:center}
+.account-stat span{font-size:22px}.account-stat b{font-size:21px;line-height:1.3;color:var(--acc)}.account-stat small{color:var(--mute);font-size:12px;line-height:1.4}
+.account-group-head{margin-bottom:4px}.account-group-head b{display:block;font-size:16px}.account-group-head small{display:block;color:var(--mute);font-size:12.5px;line-height:1.7;margin-top:2px}
+.account-danger{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn.ghost.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.account-profile-identity small+small{margin-top:2px}
 .home-welcome-popup{position:fixed;z-index:120;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 90px);padding:6px 11px;border-radius:11px;background:linear-gradient(125deg,#315be8,#7045d6);color:#fff;box-shadow:0 5px 14px rgba(20,30,80,.22);text-align:center;animation:home-pop-in .25s ease-out both;pointer-events:none}
 .home-welcome-popup strong,.home-welcome-popup span{display:block}
 .home-welcome-popup strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
@@ -543,10 +550,13 @@ function accountMenu(){
     profile.append(el('div','account-profile-avatar','👤'));
     const identity=el('div','account-profile-identity');
     identity.append(el('small',0,'اسم الحساب'),el('strong',0,a.user||''));
+    if(a.saved)identity.append(el('small',0,'☁️ آخر حفظ: '+new Date(a.saved).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})));
     profile.append(identity,el('span','account-profile-status','✓ مسجل الدخول'));
     content.append(profile,levelCard());
-    const stats=el('div','row');
-    stats.append(el('div','sec','📝 '+resLoad().length+' محاولة محفوظة'),el('div','sec','⭐ '+loadFlags().size+' سؤال معلّم'));
+    const R=resLoad(),sc=R.reduce((s,r)=>s+(Number(r.score)||0),0),tt=R.reduce((s,r)=>s+(Number(r.total)||0),0);
+    const stats=el('div','account-stats');
+    [['📝',String(R.length),'محاولة'],['🎯',tt?Math.round(sc/tt*100)+'%':'—','متوسط النسبة'],['🔥',String(streakOf(daysLoad())),'يوم ورا بعض']].forEach(t=>{
+      const c=el('div','account-stat');c.append(el('span',0,t[0]),el('b',0,t[1]),el('small',0,t[2]));stats.append(c)});
     content.append(stats);
   }else{
     const intro=el('div','sec');
@@ -556,14 +566,6 @@ function accountMenu(){
   // ov.remove() is intentionally a no-op: login/register dialogs open above this full page.
   const pageHandle={remove(){page.remove()}};
   acctSection(content,pageHandle);
-  if(a.token){
-    const r=el('div','row');
-    const hist=el('button','btn ghost','📈 سجل المحاولات');
-    hist.onclick=()=>{if(resLoad().length)histScreen();else toast('لسه ماعملتش أي اختبار',1800)};
-    const exp=el('button','btn ghost','⬇️ تصدير بياناتي');
-    exp.onclick=()=>{const payload={results:resLoad(),flags:[...loadFlags()],days:daysLoad(),settings:SETS};saveFile('my-learning-data.json',JSON.stringify(payload,null,2),'application/json',true)};
-    r.append(hist,exp);content.append(r);
-  }
   content.append(el('div','sub','⚠️ احتفظ باسم المستخدم وكلمة المرور في مكان آمن؛ لا يمكن استرجاع كلمة المرور من الموقع.'));
   page.append(content);app.append(page);navBar('account');
   if(a.token)acctValidate(true);
@@ -956,23 +958,36 @@ function acctDelete(){
   });
 }
 function acctSection(sh_,ov){
-  const a=acctLoad(),d=el('div'),row=()=>el('div','row');
-  d.append(el('div','sub','👤 الدخول أو إنشاء حساب'));
-  if(!RESULTS_URL){d.append(el('div','sub','قاعدة البيانات مش مربوطة لسه.'));sh_.append(d);return}
+  const a=acctLoad(),row=()=>el('div','row');
+  const grp=(icon,title,desc,cls)=>{const g=el('div','sec account-group'+(cls?' '+cls:''));const h=el('div','account-group-head');h.append(el('b',0,icon+' '+title));if(desc)h.append(el('small',0,desc));g.append(h);return g};
+  if(!RESULTS_URL){const d=grp('👤','الحساب','قاعدة البيانات مش مربوطة لسه.');sh_.append(d);return}
   if(!a.token){
-    d.append(el('div','sub','اختار دخول لو عندك حساب بالفعل، أو إنشاء حساب لو دي أول مرة. بعد الدخول هتلاقي كل إجراءات حسابك هنا.'));
+    const d=grp('👤','الدخول أو إنشاء حساب','اختار دخول لو عندك حساب بالفعل، أو إنشاء حساب لو دي أول مرة.');
     const r=row(),b1=el('button','btn','🆕 إنشاء حساب'),b2=el('button','btn ghost','🔑 دخول');
-    b1.onclick=()=>acctRegister();b2.onclick=()=>acctLogin();r.append(b1,b2);d.append(r);
-  }else{
-    const L=levelInfo();
-    d.append(el('div','sub','✅ '+a.user+' · المستوى '+L.lv+' ('+L.name+')'+(a.saved?' · آخر حفظ '+new Date(a.saved).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'')));
-    const r1=row(),s1=el('button','btn','☁️ احفظ بياناتي'),s2=el('button','btn ghost','⬇️ استرجع بياناتي');
-    s1.onclick=async()=>{s1.disabled=true;await acctPush(false);s1.disabled=false};s2.onclick=async()=>{s2.disabled=true;await acctPull();s2.disabled=false};r1.append(s1,s2);
-    const r2=row(),c1=el('button','btn ghost','🔒 كلمة السر'),c2=el('button','btn ghost','🚪 خروج'),c3=el('button','btn ghost','🗑️ حذف');
-    c1.onclick=()=>acctChangePass();c2.onclick=async()=>{const tok=acctLoad().token;c2.disabled=true;let revoked=true;try{if(tok)await resCall({action:'userLogout',token:tok})}catch(e){revoked=false}acctSet(null);ov.remove();acctRefresh();toast(revoked?'اتسجّل خروجك. بياناتك المحلية لسه موجودة على الجهاز ده.':'خرجت من الجهاز، لكن تعذر إلغاء الجلسة على الخادم بسبب الاتصال.',4000)};c3.onclick=()=>acctDelete();
-    r2.append(c1,c2,c3);d.append(r1,r2);
+    b1.onclick=()=>acctRegister();b2.onclick=()=>acctLogin();r.append(b1,b2);d.append(r);sh_.append(d);return;
   }
-  sh_.append(d);
+  // نشاطي
+  const g1=grp('📈','نشاطي','راجع نتايجك وأسئلتك اللي علّمتها.');
+  const r1=row(),hist=el('button','btn ghost','📈 سجل المحاولات'),star=el('button','btn ghost','⭐ أسئلتي المعلّمة ('+loadFlags().size+')');
+  hist.onclick=()=>{if(resLoad().length)histScreen();else toast('لسه ماعملتش أي اختبار',1800)};
+  star.onclick=()=>{const fl=flaggedAll();if(!fl.length){toast('لسه ما علّمتش أي سؤال ⭐',1800);return}study(fl,'one',true,fl,true)};
+  r1.append(hist,star);g1.append(r1);
+  // المزامنة
+  const g2=grp('☁️','المزامنة بين أجهزتك','بياناتك بتتحفظ تلقائيًا بعد كل اختبار. استخدم الزرين لو عايز تحفظ فورًا أو تجيب بيانات حسابك على الجهاز ده.');
+  const r2=row(),s1=el('button','btn','☁️ احفظ الآن'),s2=el('button','btn ghost','⬇️ استرجع بياناتي');
+  s1.onclick=async()=>{s1.disabled=true;await acctPush(false);s1.disabled=false;if(app.querySelector('.account-page'))accountMenu()};
+  s2.onclick=async()=>{s2.disabled=true;await acctPull();s2.disabled=false};
+  r2.append(s1,s2);g2.append(r2);
+  // الأمان
+  const g3=grp('🔐','الأمان');
+  const r3=row(),c1=el('button','btn ghost','🔒 تغيير كلمة السر'),c2=el('button','btn ghost','🚪 تسجيل الخروج');
+  c1.onclick=()=>acctChangePass();
+  c2.onclick=async()=>{const tok=acctLoad().token;c2.disabled=true;let revoked=true;try{if(tok)await resCall({action:'userLogout',token:tok})}catch(e){revoked=false}acctSet(null);ov.remove();acctRefresh();toast(revoked?'اتسجّل خروجك. بياناتك المحلية لسه موجودة على الجهاز ده.':'خرجت من الجهاز، لكن تعذر إلغاء الجلسة على الخادم بسبب الاتصال.',4000)};
+  r3.append(c1,c2);g3.append(r3);
+  // منطقة الخطر
+  const g4=grp('⚠️','منطقة الخطر','حذف الحساب نهائي ومينفعش الرجوع فيه.','account-danger');
+  const c3=el('button','btn ghost danger','🗑️ حذف الحساب نهائيًا');c3.style.marginTop='6px';c3.onclick=()=>acctDelete();g4.append(c3);
+  sh_.append(g1,g2,g3,g4);
 }
 
 function vibe(ok){try{if(SETS.vib&&navigator.vibrate)navigator.vibrate(ok?30:[60,40,60])}catch(e){}}
