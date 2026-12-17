@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ePyWG7glJgsA4uuq/HDHORyY0X+n+JZI9nnbc99knyQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ceo3zHwfH+34ZGTSkdEJ1Fe5YuyTwgmT0AscmzJvkZY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -315,7 +315,7 @@ body.quick-tools-inner .quick-tool-item{transition:opacity .28s ease,transform .
 body.quick-tools-inner .quick-tool-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-8px) scale(.82)!important}
 body.quick-tools-inner .quick-tool-visible{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
 
-.gnote{background:var(--card);border:1px solid var(--line);border-right:4px solid #f5a623;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:right;line-height:1.8;color:var(--ink)}.gnote b{display:block;margin-bottom:4px}.gnote p{margin:0;font-size:14px}
+.gnote{position:relative;background:var(--card);border:1px solid var(--line);border-right:4px solid #f5a623;border-radius:14px;padding:12px 44px 12px 14px;margin:0 0 14px;text-align:right;line-height:1.8;color:var(--ink)}.gnote b{display:block;margin-bottom:4px}.gx{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer}.gnote p{margin:0;font-size:14px}
 </style>
 </head>
 <body>
@@ -444,7 +444,6 @@ function options(){
   hh.append(el('div','hi',cfg.field?ICON[cfg.field]:'🎲'),el('h1',0,cfg.field?CATS[cfg.field]:'كل المجالات'),el('p',0,'اختار إعدادات التحدي وابدأ'));
   const bb=backBtn();if(cfg.field===15)bb.onclick=()=>openField(13);if(cfg.field>100)bb.onclick=()=>geniusFields(Math.floor(cfg.field/100));
   app.append(bb,hh);
-  if(cfg.field>100){const gn=el('div','gnote');gn.append(el('b',0,'📌 ملحوظة قبل ما تبدأ'),el('p',0,'الاختيارات هنا بتتولّد عشوائي، فممكن تلاقي بعضها مش منطقي. الهدف إننا نعلّمك المعلومة، مش نختبرك فيها.'));app.append(gn)}
   if(cfg.field===13){const sb=el('button','btn ghost','📕 قصة The Lost World — اضغط للاختبار');sb.style.marginBottom='12px';sb.onclick=()=>openField(15);app.append(sb)}
   const isMath=()=>cfg.field===12,isLv=()=>cfg.field===13||cfg.field===14||cfg.field===15;
   const pool=()=>QS.filter(q=>q.n>=cfg.from&&q.n<=cfg.to&&(cfg.field?q.c===cfg.field:!HIDE.has(q.c))&&(!isLv()||cfg.lvl==='mix'||q.lv===LVN[cfg.lvl]));
@@ -1354,9 +1353,19 @@ function resSend(rec){
   })());
 }
 function resFlush(){const a=acctLoad();if(!RESULTS_URL)return;resLoad().filter(x=>!x.sent&&(x.guest|| (a.token&&String(x.name||'').toLowerCase()===String(a.user||'').toLowerCase()))).forEach(x=>resSend(x).catch(()=>{}))}
+function gNote(onX){
+  const n=el('div','gnote'),x=el('button','gx','✕');x.setAttribute('aria-label','إغلاق');
+  x.onclick=onX;n.append(x,el('b',0,'📌 ملحوظة قبل ما تبدأ'),el('p',0,'الاختيارات هنا بتتولّد عشوائي، فممكن تلاقي بعضها مش منطقي. الهدف إننا نعلّمك المعلومة، مش نختبرك فيها.'));
+  return n;
+}
 function askName(done){
-  const ac=acctLoad();if(ac.user&&ac.token){student=ac.user;done();return} // مسجّل دخول: الموقع عارف اسمه
+  const gen=cfg.field>100&&cfg.mode!=='txt'; // الملحوظة عن الاختيارات، فمبتظهرش في وضع الكتابة فقط
+  const ac=acctLoad();if(ac.user&&ac.token){student=ac.user;
+    if(!gen){done();return}
+    const o=el('div','adm'),b=el('div','admbox');
+    b.append(gNote(()=>{o.remove();done()}));o.append(b);document.body.append(o);return} // مسجّل دخول: الموقع عارف اسمه
   const ov=el('div','adm'),box=el('div','admbox');
+  if(gen){const g=gNote(()=>g.remove());box.append(g)}
   const inp=el('input','ain');inp.placeholder='اكتب اسمك';inp.maxLength=60;inp.value=acctLoad().user||'';
   const msg=el('div','amsg'),go=el('button','btn','ابدأ الاختبار'),cl=el('button','btn ghost','إلغاء');
   const run=()=>{const n=inp.value.trim().replace(/\s+/g,' ');if(n.length<2){msg.textContent='لازم تكتب اسمك الأول';return}student=n;ov.remove();done()};
