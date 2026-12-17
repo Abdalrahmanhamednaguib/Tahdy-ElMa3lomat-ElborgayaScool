@@ -617,7 +617,7 @@ let homeWelcomeShownThisLoad=false;
 function setup(){
   studySig='';stopTimer();clear();window.scrollTo(0,0);snapClear();examHistLeave();
   const hero=el('div','hero');
-  hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+5000 سؤال وقدرات ذهنية بلا حدود'));
+  hero.append(el('div','hi','🧠'),el('h1',0,'تحدي المعلومات'),el('p',0,'+1000 سؤال وقدرات ذهنية بلا حدود'));
   const q=el('button','herobtn','⚡ اختبار سريع عشوائي');q.onclick=quickExam;hero.append(q,el('p','hint','١٠ أسئلة اختياري عشوائية من كل المجالات — دقيقة لكل سؤال'));
   app.append(hero);
   const signed=acctLoad();
