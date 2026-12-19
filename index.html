@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UQ+SnR8l3wmM/bebkBLZsQO0qIhz580zMQR35x/W3Gw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9nTD/fUPj9cnhLmfwjtjmX0/b4y8atjhVe4AvvfBvGI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -132,6 +132,17 @@ body:has(.tm) .gear2,body:has(.tm) .gear3,body:has(.tm) .gear4{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hmflag{background:#3a3115;color:#ffd666;border-color:#e0b43a}}
 :root[data-theme="dark"] .hmflag{background:#3a3115;color:#ffd666;border-color:#e0b43a}
 .sc.one .q{margin:6px 0}
+.qtools{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:8px}
+.qtools .flag{align-self:center}
+.flag.rpt{margin-right:auto;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.flag.rpt.done{color:var(--mute);border-color:var(--line);opacity:.75}
+.flag.rpt.lock{opacity:.45}
+.rptopts{display:grid;gap:8px;margin:2px 0 4px}
+.rptopt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.rptopt::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.rptopt .ri{flex:none;font-size:18px;width:24px;text-align:center}
+.rptopt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));font-weight:700}
+.rptopt.on::before{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 0 38%,transparent 44%)}
 .sc.one .a{font-size:20px}
 .hero{background:linear-gradient(135deg,#2f5bea,#7b3fe4);color:#fff;border-radius:24px;padding:22px 18px;text-align:center;margin-bottom:18px;box-shadow:0 10px 26px rgba(47,91,234,.3)}
 .hero h1{margin:4px 0;font-size:28px}.hero p{margin:0;opacity:.9}.hero .hi{font-size:46px;line-height:1.3}
@@ -612,6 +623,7 @@ function adminMenu(){
   sh_.append(el('h2',0,'🔐 لوحة التحكم'));
   const mk=(label,view,cls)=>{const b=el('button','btn'+cls,label);b.onclick=()=>{ov.remove();openAdmin(view)};sh_.append(b)};
   mk('📊 نتائج الطلاب','results','');
+  mk('🚩 بلاغات الأسئلة','reports',' ghost');
   mk('👥 حسابات الطلاب وتفاصيلها','accounts',' ghost');
   mk('✏️ تعديل الأسئلة','edit',' ghost');
   const c=el('button','btn ghost','إغلاق');c.onclick=()=>ov.remove();sh_.append(c);
@@ -1066,10 +1078,69 @@ function settingsMenu(){
   sh_.append(cf,rs,c);ov.onclick=e=>{if(e.target===ov)ov.remove()};ov.append(sh_);document.body.append(ov);
 }
 function examFlag(q){
-  const b=el('button','flag');b.style.marginBottom='8px';
+  const b=el('button','flag');
   const paint=()=>{const on=loadFlags().has(fkey(q));b.classList.toggle('on',on);b.textContent=on?'⭐ معلّم للمراجعة':'☆ علّم للمراجعة'};
   b.onclick=()=>{const f=loadFlags();f.has(fkey(q))?f.delete(fkey(q)):f.add(fkey(q));saveFlags(f);paint()};
   paint();return b;
+}
+/* ===== الإبلاغ عن خطأ في سؤال ===== */
+const RPT_KEY='qz_reported_v1';
+const RPT_TYPES=[
+  {v:'wrong',label:'❌ الإجابة الصحيحة غلط'},
+  {v:'multi',label:'🔀 فيه أكتر من إجابة صحيحة'},
+  {v:'choices',label:'🧩 الاختيارات فيها مشكلة'},
+  {v:'typo',label:'✍️ خطأ إملائي أو لغوي'},
+  {v:'unclear',label:'❓ السؤال غير واضح'},
+  {v:'other',label:'📝 حاجة تانية'}
+];
+function rptLoad(){try{return new Set(JSON.parse(localStorage.getItem(RPT_KEY)||'[]'))}catch(e){return new Set()}}
+function rptSave(s){try{localStorage.setItem(RPT_KEY,JSON.stringify([...s].slice(-500)))}catch(e){}}
+function reportBtn(q,locked){
+  const b=el('button','flag rpt'+(locked?' lock':''));
+  const paint=()=>{const d=rptLoad().has(fkey(q));b.classList.toggle('done',d);b.textContent=d?'✓ تم الإبلاغ':'🚩 بلّغ عن خطأ'};
+  b.onclick=e=>{e.stopPropagation();if(b.classList.contains('lock')){toast('جاوب على السؤال الأول وبعدها بلّغ عن الخطأ',1800);return}if(rptLoad().has(fkey(q))){toast('بلّغت عن السؤال ده قبل كده 👍',1800);return}reportSheet(q,paint)};
+  paint();return b;
+}
+function reportSheet(q,onSent){
+  const ov=el('div','dm'),sh_=el('div','shx');
+  let type='',busy=false;
+  const prev=el('div','box'),qt=q.q.length>140?q.q.slice(0,140)+'…':q.q;
+  prev.append(el('small',0,'السؤال'),lt(el('b',0,qt),q,q.q));
+  const tx=el('textarea');tx.maxLength=300;tx.style.minHeight='84px';
+  tx.placeholder='تفاصيل (اختياري) — مثلًا: إيه الإجابة الصح في رأيك؟';
+  const msg=el('div','amsg'),go=el('button','btn','🚩 إرسال البلاغ'),cl=el('button','btn ghost','إلغاء');
+  sh_.append(el('h2',0,'🚩 بلّغ عن خطأ في السؤال'),prev,el('div','sub','المشكلة إيه؟'));
+  const list=el('div','rptopts');
+  RPT_TYPES.forEach(t=>{
+    const o=el('button','rptopt');o.append(el('span','ri',t.label.split(' ')[0]),el('span',0,t.label.replace(/^\S+\s/,'')));
+    o.onclick=()=>{type=t.v;msg.textContent='';[...list.children].forEach(c=>c.classList.toggle('on',c===o))};list.append(o);
+  });
+  const br=el('div','row');go.style.flex='2';cl.style.flex='1';br.append(go,cl);
+  sh_.append(list,tx,msg,br);
+  cl.onclick=()=>{if(!busy)ov.remove()};
+  ov.onclick=e=>{if(e.target===ov&&!busy)ov.remove()};
+  go.onclick=async()=>{
+    if(busy)return;
+    const note=tx.value.trim();
+    if(!type){msg.textContent='اختار نوع المشكلة الأول';return}
+    if(type==='other'&&note.length<3){msg.textContent='اكتب تفاصيل المشكلة';return}
+    if(!RESULTS_URL){msg.textContent='الموقع مش مربوط بالخادم دلوقتي';return}
+    busy=true;go.disabled=true;go.textContent='جاري الإرسال...';msg.textContent='';
+    const a=acctLoad();
+    const rep={id:Date.now().toString(36)+Math.random().toString(36).slice(2,10),qid:q.id||0,math:!!q.math,n:q.n||0,
+      q:String(q.q).slice(0,300),a:String(q.a).slice(0,120),d:(q.d||[]).join(' | ').slice(0,200),cat:CATS[q.c]||'',
+      type,note:note.slice(0,300),name:String(a.user||student||'').slice(0,60)};
+    try{
+      try{await resCall(a.token?{action:'reportAdd',token:a.token,rep}:{action:'reportAdd',guest:true,rep})}
+      catch(e){if(a.token&&e.auth)await resCall({action:'reportAdd',guest:true,rep});else throw e} // لو جلسة الحساب خلصت، نبعته كزائر
+      const S=rptLoad();S.add(fkey(q));rptSave(S);
+      ov.remove();toast('✅ وصل بلاغك للأدمن، شكرًا ليك',2500);if(onSent)onSent();
+    }catch(e){
+      msg.textContent=e.server?e.message:'تعذر الإرسال. اتأكد من النت وجرب تاني.';
+      busy=false;go.disabled=false;go.textContent='🚩 إرسال البلاغ';
+    }
+  };
+  ov.append(sh_);document.body.append(ov);
 }
 function study(L,style,rev,orig,home){
   studyQ='';
@@ -1117,6 +1188,7 @@ function study(L,style,rev,orig,home){
     };
     paint();return b;
   }
+  function flagRow(q,after){const r=el('div','qtools');r.append(flagBtn(q,after),reportBtn(q));return r}
   function draw(){
     box.replaceChildren();
     if(!L.length){box.append(el('div','box','مفيش أسئلة مطابقة للبحث'));return}
@@ -1124,18 +1196,18 @@ function study(L,style,rev,orig,home){
       const tg=el('button','btn ghost','إظهار كل الإجابات');tg.style.marginBottom='12px';
       let on=false;
       const g=el('div','sg');
-      const cs=L.map(q=>{const c=el('div','sc');c.append(badge(q),el('div','qq',q.q),flagBtn(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));rev&&!L.length?doneRev():draw()}:null),ansEl(q),el('small','tap','اضغط لإظهار الإجابة'));c.onclick=()=>{c.classList.toggle('open');if(c.classList.contains('open'))mark(q)};g.append(c);return c});
+      const cs=L.map(q=>{const c=el('div','sc');c.append(badge(q),el('div','qq',q.q),flagRow(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));rev&&!L.length?doneRev():draw()}:null),ansEl(q),el('small','tap','اضغط لإظهار الإجابة'));c.onclick=()=>{c.classList.toggle('open');if(c.classList.contains('open'))mark(q)};g.append(c);return c});
       tg.onclick=()=>{on=!on;cs.forEach(c=>c.classList.toggle('open',on));tg.textContent=on?'إخفاء كل الإجابات':'إظهار كل الإجابات'};
       box.append(tg,g);
     }else if(style==='list'){
-      L.forEach((q,i)=>{const d=el('div','sec');d._q=q;if(io)io.observe(d);d.append(badge(q),el('div','q',(i+1)+'. '+q.q),flagBtn(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));L.length?draw():doneRev()}:null),el('div','box right',q.a));if(q.sol)d.append(el('div','sol',(q.c>12?'💡 الشرح: ':'💡 الحل: ')+q.sol));if(q.note)d.append(noteEl(q));box.append(d)});
+      L.forEach((q,i)=>{const d=el('div','sec');d._q=q;if(io)io.observe(d);d.append(badge(q),el('div','q',(i+1)+'. '+q.q),flagRow(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));L.length?draw():doneRev()}:null),el('div','box right',q.a));if(q.sol)d.append(el('div','sol',(q.c>12?'💡 الشرح: ':'💡 الحل: ')+q.sol));if(q.note)d.append(noteEl(q));box.append(d)});
     }else{
       const c=el('div','sec sc one');
       const nav=el('div','row');
       const pv=el('button','btn ghost','→ السابق'),nx=el('button','btn','التالي ←');
       nav.append(pv,nx);
       const render=()=>{
-        const q=L[cur];c.className='sec sc one';c.replaceChildren(el('div','top',(cur+1)+' من '+L.length),badge(q),el('div','q',q.q),flagBtn(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));if(!L.length){doneRev();return}cur=Math.min(cur,L.length-1);render()}:null),ansEl(q),el('small','tap','اضغط على البطاقة لإظهار الإجابة'));
+        const q=L[cur];c.className='sec sc one';c.replaceChildren(el('div','top',(cur+1)+' من '+L.length),badge(q),el('div','q',q.q),flagRow(q,rev?()=>{L=L.filter(x=>FL.has(fkey(x)));if(!L.length){doneRev();return}cur=Math.min(cur,L.length-1);render()}:null),ansEl(q),el('small','tap','اضغط على البطاقة لإظهار الإجابة'));
         pv.disabled=cur===0;nx.disabled=cur===L.length-1;if(studySig)posSave({cur,st:'one'});
       };
       c.onclick=()=>{c.classList.toggle('open');if(c.classList.contains('open'))mark(L[cur])};
@@ -1216,10 +1288,10 @@ function show(){
   stopTimer();clear();header();
   const it=quiz[idx],q=it.q;
   const card=el('div','sec');
-  let onTimeout=null,stopped=false,skipBtn=null;
+  let onTimeout=null,stopped=false,skipBtn=null,rptB=null;
   const start=resumeStart||Date.now();resumeStart=0;examQStart=start;snapSave(false);const end=start+QTIME*1000;
   const tm=el('div','tm'),tt=el('span'),bw=el('div','tbar'),bar=el('i');bw.append(bar);tm.append(tt,bw);app.append(tm);if(QTIME>=36000)tm.style.display='none';
-  const stopClock=()=>{if(stopped)return;stopped=true;if(skipBtn)skipBtn.remove();stopTimer();timeUsed+=Math.min(QTIME,(Date.now()-start)/1000)};
+  const stopClock=()=>{if(stopped)return;stopped=true;if(rptB)rptB.classList.remove('lock');if(skipBtn)skipBtn.remove();stopTimer();timeUsed+=Math.min(QTIME,(Date.now()-start)/1000)};
   const late=()=>{if(stopped||Date.now()<end)return false;onTimeout();return true};
   const timeUp=()=>{stopClock();missed.push(q);recPick(q,'',false);toast('⏰ انتهى وقت السؤال',1800);idx++;idx<quiz.length?show():result()};
   const tick=()=>{
@@ -1228,7 +1300,7 @@ function show(){
     if(left<=0)onTimeout();
   };
   tick();tmr=setInterval(tick,250);
-  if(!q.math&&!NOSTUDY.has(q.c))card.append(examFlag(q));
+  {const tools=el('div','qtools');if(!q.math&&!NOSTUDY.has(q.c))tools.append(examFlag(q));rptB=reportBtn(q,true);tools.append(rptB);card.append(tools)}
   card.append(lt(el('div','q',q.q),q,q.q));app.append(card);
   skipBtn=el('button','btn ghost','⏭️ تخطّي — هرجعله في الآخر');skipBtn.style.marginTop='4px';
   skipBtn.onclick=()=>{if(stopped)return;stopClock();it.s=1;quiz.push(quiz.splice(idx,1)[0]);toast('⏭️ اتأجّل لآخر الاختبار',1400);show()};
@@ -1572,7 +1644,8 @@ function admResults(ov){
   const top=el('div','admtop');
   const count=el('span','badge','');
   const ref=el('button','btn','🔄 تحديث'),lo=el('button','btn ghost','خروج'),cl=el('button','btn ghost','✕');
-  top.append(el('b',0,'📊 النتائج'),count,ref,lo,cl);
+  const rp=el('button','btn ghost','🚩 البلاغات');rp.onclick=()=>admReports(ov);
+  top.append(el('b',0,'📊 النتائج'),count,ref,rp,lo,cl);
   lo.onclick=()=>admLogout(ov,'results');cl.onclick=admClose;
   const body=el('div','admbody'),msg=el('div','amsg'),s=el('input','ain admbar'),list=el('div','reslist');
   s.placeholder='ابحث باسم الطالب';
@@ -1683,6 +1756,78 @@ function admResults(ov){
   };
   ref.onclick=load;load();
 }
+/* ===== بلاغات الأسئلة (لوحة الأدمن) ===== */
+function admReports(ov){
+  ov.replaceChildren();
+  const top=el('div','admtop'),count=el('span','badge','');
+  const ref=el('button','btn','🔄 تحديث'),rs=el('button','btn ghost','📊 النتائج'),lo=el('button','btn ghost','خروج'),cl=el('button','btn ghost','✕');
+  top.append(el('b',0,'🚩 بلاغات الأسئلة'),count,ref,rs,lo,cl);
+  rs.onclick=()=>admResults(ov);lo.onclick=()=>admLogout(ov,'reports');cl.onclick=admClose;
+  const body=el('div','admbody'),msg=el('div','amsg'),b1=el('div','admbar'),b2=el('div','admbar'),list=el('div','reslist');
+  body.append(msg,b1,b2,list);ov.append(top,body);
+  let rows=[],flt='new',ord='new';
+  const isDone=x=>x.status==='done',qk=x=>x.math?('m'+x.q):('i'+x.qid);
+  chips(b1,[{label:'🆕 جديدة',v:'new'},{label:'✅ اتحلّت',v:'done'},{label:'الكل',v:'all'}],i=>flt===i.v,i=>{flt=i.v;render()});
+  chips(b2,[{label:'🕒 الأحدث',v:'new'},{label:'🔥 الأكتر بلاغًا',v:'top'}],i=>ord===i.v,i=>{ord=i.v;render()});
+  const act=async(btn,req,ok)=>{
+    btn.disabled=true;msg.className='amsg';msg.textContent='';
+    try{await resCall(Object.assign({token:admTok},req));ok();render()}
+    catch(e){
+      if(/الجلسة انتهت/.test(e.message)){keepTok('');admLogin(ov,'reports');return}
+      msg.textContent='تعذر التنفيذ: '+e.message;btn.disabled=false;
+    }
+  };
+  function render(){
+    const cnt={};rows.forEach(x=>{if(!isDone(x))cnt[qk(x)]=(cnt[qk(x)]||0)+1});
+    count.textContent='جديدة: '+rows.filter(x=>!isDone(x)).length;
+    let arr=rows.filter(x=>flt==='all'||(flt==='done')===isDone(x));
+    if(ord==='top')arr=arr.slice().sort((a,b)=>(cnt[qk(b)]||0)-(cnt[qk(a)]||0)||new Date(b.date)-new Date(a.date));
+    list.replaceChildren();
+    if(!arr.length){list.append(el('div','sub',flt==='new'?'🎉 مفيش بلاغات جديدة':'مفيش بلاغات'));return}
+    arr.slice(0,100).forEach(x=>{
+      const r=el('div','rc'),head=el('div','rch'),who=el('div','rcn'),d0=isDone(x),box=el('div','rcs '+(d0?'pass':'fail'));
+      const qb=el('b',0,x.q||'—');qb.dir='auto';who.append(qb);
+      box.append(el('strong',0,d0?'✓':String(cnt[qk(x)]||1)),el('span',0,d0?'اتحلّت':'بلاغ'));
+      head.append(who,box);r.append(head);
+      const info=el('dl','rci');
+      const line=(k,v)=>{if(v===''||v==null)return;info.append(el('dt',0,k),el('dd',0,String(v)))};
+      line('⚠️ المشكلة',x.type);
+      line('💬 التفاصيل',x.note);
+      line('📚 المجال',(x.cat||'')+(x.n?' #'+x.n:''));
+      line('✔ الإجابة المسجّلة',x.a);
+      line('✗ الاختيارات الغلط',x.d);
+      line('👤 المُبلّغ',(x.name||'مجهول')+(x.source?' · '+x.source:''));
+      const dt=new Date(x.date);
+      line('🕒 التاريخ',isNaN(dt)?'':dt.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+      r.append(info);
+      const acts=el('div','row');acts.style.flexWrap='wrap';
+      const add=b=>{b.style.flex='1 1 120px';acts.append(b)};
+      if(x.qid>0&&!x.math&&QS[x.qid-1]){const eb=el('button','btn ghost rcb','✏️ عدّل السؤال');eb.onclick=()=>admEdit(ov,Number(x.qid));add(eb)}
+      const tg=el('button','btn ghost rcb',d0?'↩ رجّعه جديد':'✅ تم الحل');
+      tg.onclick=()=>act(tg,{action:'reportSet',id:x.id,status:d0?'new':'done'},()=>{x.status=d0?'new':'done'});add(tg);
+      const dl=el('button','btn ghost danger rcb','🗑️ حذف');let sure=false;
+      dl.onclick=()=>{
+        if(!sure){sure=true;dl.textContent='اضغط تاني للتأكيد';setTimeout(()=>{sure=false;dl.textContent='🗑️ حذف'},3500);return}
+        act(dl,{action:'reportDelete',id:x.id},()=>{rows=rows.filter(y=>y!==x)});
+      };add(dl);
+      r.append(acts);list.append(r);
+    });
+    if(arr.length>100)list.append(el('div','sub','معروض أحدث 100 بلاغ من '+arr.length));
+  }
+  const load=async()=>{
+    msg.className='amsg';msg.textContent='';
+    if(!RESULTS_URL){msg.textContent='⚠️ الموقع مش مربوط بـ Google Sheet';return}
+    if(!admTokValid()){admLogin(ov,'reports');return}
+    msg.textContent='جاري التحميل...';ref.disabled=true;
+    try{const j=await resCall({action:'reportList',token:admTok});rows=(j.rows||[]).slice().reverse();msg.textContent='';render()}
+    catch(e){
+      if(/الجلسة انتهت/.test(e.message)){keepTok('');admLogin(ov,'reports');return}
+      msg.textContent='تعذر تحميل البلاغات: '+e.message+(/غير معروف/.test(e.message)?' — لازم تحدّث سكريبت Google Apps Script بنسخة فيها البلاغات':'');
+    }
+    ref.disabled=false;
+  };
+  ref.onclick=load;load();
+}
 /* ===== لوحة الأدمن ===== */
 let admOK={},admFilter='',admLimit=40;
 const OV_KEY='qz_admin_edits_v2';
@@ -1709,11 +1854,11 @@ function openAdmin(view){
   const ov=el('div','adm');document.body.append(ov);
   admTokValid()?admView(ov,view):admLogin(ov,view);
 }
-function admView(ov,view){if(view==='results')admResults(ov);else if(view==='accounts')admAccounts(ov);else admEditor(ov)}
+function admView(ov,view){if(view==='results')admResults(ov);else if(view==='reports')admReports(ov);else if(view==='accounts')admAccounts(ov);else admEditor(ov)}
 function admLogin(ov,view){
   ov.replaceChildren();
   const box=el('div','admbox');
-  box.append(el('h2',0,view==='results'?'🔐 دخول النتائج':view==='accounts'?'🔐 إدارة حسابات الطلاب':'🔐 لوحة تعديل الأسئلة'));
+  box.append(el('h2',0,view==='results'?'🔐 دخول النتائج':view==='reports'?'🔐 بلاغات الأسئلة':view==='accounts'?'🔐 إدارة حسابات الطلاب':'🔐 لوحة تعديل الأسئلة'));
   const u=el('input','ain');u.placeholder='اسم المستخدم';u.autocomplete='username';u.setAttribute('autocapitalize','off');
   const p=el('input','ain');p.type='password';p.placeholder='كلمة المرور';p.autocomplete='current-password';
   const msg=el('div','amsg');
