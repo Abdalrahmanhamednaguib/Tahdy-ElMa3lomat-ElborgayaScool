@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pJGWgsQYNrEL2qTSE6Wqy+BXNXZatfRvvWLoe0nRg6w='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cs/UzLIdf3YFzObsKlYCaRHGGt6uuxv0EdsexKarPLU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -412,6 +412,24 @@ body.quick-tools-inner .quick-tool-visible{opacity:1!important;visibility:visibl
 .fpb{display:flex;align-items:center;position:sticky;top:0;z-index:3;background:var(--card);padding:2px 0 6px}
 .fpb .btn{width:auto;margin:0;padding:8px 16px;font-size:14px}
 .shx.stg .fpb{padding:10px 16px 0}
+
+/* ===== حركات الإجابة: هادية وأنيقة ===== */
+@keyframes ansOk{0%{transform:scale(.985);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 38%,transparent)}50%{transform:scale(1.01)}100%{transform:scale(1);box-shadow:0 0 0 9px color-mix(in srgb,var(--ok) 0%,transparent)}}
+@keyframes ansNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-1.5px)}}
+@keyframes ansBadge{0%{transform:translateY(-50%) scale(0) rotate(-35deg);opacity:0}60%{transform:translateY(-50%) scale(1.22) rotate(0);opacity:1}100%{transform:translateY(-50%) scale(1);opacity:1}}
+.opt{position:relative;padding-left:42px}
+.opt.ok,.sec.qin>.opt.ok{animation:ansOk .6s cubic-bezier(.2,.8,.2,1)}
+.opt.bad,.sec.qin>.opt.bad{animation:ansNo .4s ease-in-out}
+.opt.ok::after,.opt.bad::after{content:"✓";position:absolute;top:50%;left:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;font-weight:800;color:#fff;background:var(--ok);transform:translateY(-50%);animation:ansBadge .45s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.opt.bad::after{content:"✕";background:var(--bad)}
+.box.right{animation:ansOk .6s cubic-bezier(.2,.8,.2,1)}
+.box.wrong{animation:ansNo .4s ease-in-out}
+/* ===== نتيجة الاختبار ===== */
+@keyframes unveil{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes land{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.unveil{animation:unveil .5s ease-out backwards}
+.sec .win.unveil,.sec.center>.win.unveil{animation:pop .6s ease-out,winPulse 1.4s ease-in-out .7s 3}
+.big.land{animation:land .55s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
@@ -1499,6 +1517,23 @@ function celebrate(){
     if(el<5500)requestAnimationFrame(f);else cv.remove();
   })(t0);
 }
+/* عداد الدرجة: بيطلع وينزل شوية قبل ما يستقر على الدرجة الحقيقية (حركة تشويق بس، النتيجة نفسها ثابتة) */
+function suspenseCount(node,pEl,c,t,done){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),cl=v=>Math.max(0,Math.min(t,v)),ci=Math.round(c);
+  const up1=cl(ci<t?r(ci+1,t):t-r(0,Math.min(1,t)));
+  const dn=cl(ci>0?r(0,ci-1):r(0,Math.min(2,t)));
+  const up2=cl(ci<t?r(ci,Math.min(t,ci+2)):t);
+  const pts=[0,up1,dn,up2,c],dur=[900,850,800,1000],t0=performance.now();
+  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  (function f(now){
+    if(!node.isConnected){done(false);return}
+    let el=now-t0,i=0;while(i<dur.length-1&&el>=dur[i]){el-=dur[i];i++}
+    const k=Math.min(1,Math.max(0,el/dur[i])),last=i===dur.length-1,e=last?1-Math.pow(1-k,3):ease(k),v=pts[i]+(pts[i+1]-pts[i])*e;
+    if(last&&k>=1){done(true);return}
+    node.textContent=Math.round(v)+' / '+t;pEl.textContent=Math.round(v/t*100)+'٪';
+    requestAnimationFrame(f);
+  })(t0);
+}
 function result(){
   stopTimer();clear();document.querySelectorAll('.dm').forEach(x=>x.remove());snapClear();examHistLeave();
   applyHintPen();
@@ -1507,17 +1542,22 @@ function result(){
   const s=el('div','sec center');
   const win=p>=50;
   const bigEl=el('div','big cnt',c+' / '+t),pMsg=p>=80?'ممتاز! 🔥':p>=50?'كويس، كمّل! 👍':'حاول تاني، هتبقى أحسن 💪',pEl=el('div',0,p+'٪ — '+pMsg);
-  s.append(el('h2',0,'نتيجتك'),...(cfg.retake?[el('div','sub','🔁 إعادة الأسئلة الغلط')]:[]),...(win?[el('div','win','🎉 مبروك! نجحت 🎉')]:[]),bigEl,pEl);
+  bigEl.dir='ltr';const h2=el('h2',0,'نتيجتك'),rtl=cfg.retake?el('div','sub','🔁 إعادة الأسئلة الغلط'):null,winEl=win?el('div','win','🎉 مبروك! نجحت 🎉'):null;
+  s.append(h2,...(rtl?[rtl]:[]),...(winEl?[winEl]:[]),bigEl,pEl);
   if(score.mcq[1])s.append(el('div','sub','اختياري: '+score.mcq[0]+' / '+score.mcq[1]));
   if(score.txt[1])s.append(el('div','sub','كتابة: '+score.txt[0]+' / '+score.txt[1]));
   app.append(s);
-  countUp(bigEl,c,n=>n+' / '+t);countUp(pEl,p,n=>n+'٪ — '+pMsg);
-  saveResult(c,t,p,s);shareBtn(s,c,t,p);badgeCheck(p,t);
-  if(win)celebrate();
+  saveResult(c,t,p,s);shareBtn(s,c,t,p);
   if(missed.length){
-    const r=el('div','sec');r.append(el('h2',0,'أسئلة محتاجة مراجعة'));
-    missed.forEach(q=>{const d=el('div','rev');d.append(lt(el('div',0,q.q),q,q.q),lt(el('b',0,q.a),q,q.a));if(q.sol)d.append(el('div','sol',(q.c>12?'💡 الشرح: ':'💡 الحل: ')+q.sol));if(q.note)d.append(noteEl(q));r.append(d)});
-    app.append(r);
+    const r=el('div','sec');r.style.display='none';let built=false;
+    const lbl='📋 اعرض الأسئلة اللي غلطت فيها ('+missed.length+')',tg=el('button','btn ghost',lbl);tg.style.marginBottom='10px';
+    tg.onclick=()=>{
+      const open=r.style.display==='none';
+      if(open&&!built){built=true;r.append(el('h2',0,'أسئلة محتاجة مراجعة'));missed.forEach(q=>{const d=el('div','rev');d.append(lt(el('div',0,q.q),q,q.q),lt(el('b',0,q.a),q,q.a));if(q.sol)d.append(el('div','sol',(q.c>12?'💡 الشرح: ':'💡 الحل: ')+q.sol));if(q.note)d.append(noteEl(q));r.append(d)})}
+      r.style.display=open?'':'none';tg.textContent=open?'🙈 إخفاء الأسئلة الغلط':lbl;
+      if(open&&!reducedMotion())r.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    app.append(tg,r);
     const af=loadFlags();let nf=0;
     missed.forEach(q=>{if(!q.math&&!NOSTUDY.has(q.c)&&!af.has(fkey(q))){af.add(fkey(q));nf++}});saveFlags(af);
     if(nf)app.append(el('div','sub','⭐ علّمنا '+nf+' سؤال غلط تلقائي في «أسئلتي المعلّمة» للمراجعة'));
@@ -1525,6 +1565,18 @@ function result(){
     rt.onclick=()=>{const L=missed.slice();startExam(L,true)};app.append(rt);
   }
   const a=el('button','btn','🔁 تحدي جديد');a.onclick=setup;app.append(a);
+  // كل اللي يكشف الدرجة (مبروك، التفاصيل، المشاركة، الأسئلة الغلط) بيستنى لحد ما العداد يخلص
+  const keep=new Set([h2,rtl,bigEl,pEl]),kids=[...app.children],hold=[...s.children].filter(x=>!keep.has(x)).concat(kids.slice(kids.indexOf(s)+1));
+  const fin=ok=>{
+    bigEl.textContent=c+' / '+t;pEl.textContent=p+'٪ — '+pMsg;
+    hold.forEach(x=>{if(x._d!==undefined){x.style.display=x._d;x.classList.add('unveil')}});
+    if(ok){bigEl.classList.add('land');if(win)celebrate()}
+    badgeCheck(p,t);
+  };
+  if(!t||reducedMotion()){fin(false);return}
+  hold.forEach(x=>{x._d=x.style.display;x.style.display='none'});
+  bigEl.textContent='0 / '+t;pEl.textContent='0٪';
+  suspenseCount(bigEl,pEl,c,t,fin);
 }
 /* ===== نتائج الاختبارات ===== */
 const RESULTS_URL='https://script.google.com/macros/s/AKfycbzOFyxGkA6H7_DHbLRtVYo3jkAYgGFmONTg9sbbUImoJSymGBQ0iobkSfbOzV9W9ZvOBg/exec'; // رابط Google Apps Script (بينتهي بـ /exec)
