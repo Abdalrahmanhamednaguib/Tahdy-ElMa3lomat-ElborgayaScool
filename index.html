@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QyBPsS7672cVBIyGMStP5/ETdAzQ1NMjgZpPSvKPzGU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gmFRx518MrF8y5RYpx/Tsmkqkhec+nfjwGUQId7ss80='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -394,7 +394,7 @@ body.quick-tools-inner .quick-tool-visible{opacity:1!important;visibility:visibl
 .pb.p2{background:linear-gradient(180deg,#e6eaf2,#aab3c5)}
 .pb.p3{background:linear-gradient(180deg,#f2c29b,#c98445)}
 .pc .pn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
-.pb small{font-size:11.5px;font-weight:700;opacity:.85}
+.pb small{font-size:11.5px;font-weight:700;opacity:.85;direction:rtl;unicode-bidi:isolate}
 .lbs{color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap}
 .shx.stg{padding:0;gap:0;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
 .stgh{padding:14px 16px 6px}.stgh h2{margin:0}
@@ -2352,25 +2352,35 @@ function homeExtras(){
 }
 /* لوحة الشرف */
 function topSheet(){
-  const ov=el('div','dm'),s=el('div','shx');s.append(el('h2',0,'🏆 لوحة الشرف'),el('div','sub','الترتيب بإجمالي الدرجات في كل المجالات'));
+  const ov=el('div','dm'),s=el('div','shx');s.append(el('h2',0,'🏆 لوحة الشرف'),el('div','sub','الأعلى نسبة أو الأكثر نشاطًا — اختار من تحت'));
   const body=el('div','sub','جاري التحميل...');s.append(body);
   const c=el('button','btn','تمام');c.onclick=()=>ov.remove();s.append(c);
   ov.onclick=e=>{if(e.target===ov)ov.remove()};fullPanel(ov,s);ov.append(s);document.body.append(ov);
   resCall({action:'weeklyTop'}).then(j=>{
-    body.textContent='';const r=Array.isArray(j.rows)?j.rows.slice(0,60):[];
-    if(!r.length){body.textContent='لسه مفيش طلاب في لوحة الشرف — أول ما حد يحلّ اختبار هيظهر 🏆';return}
-    const pod=el('div','pod'),med=['🥇','🥈','🥉'],hs=[165,128,98];
+    const rA=Array.isArray(j.rows)?j.rows.slice(0,60):[],rB=Array.isArray(j.active)?j.active.slice(0,60):[];
+    const med=['🥇','🥈','🥉'],hs=[165,128,98];
     const fmt=x=>{const sc=Number(x.sc),tt=Number(x.tt);return Number.isFinite(sc)&&tt>0?sc+' من '+tt:''};
-    [1,0,2].forEach(i=>{
-      const x=r[i];if(!x)return;
-      const col=el('div','pc'),nm=el('div','pn',String(x.n||'').slice(0,40));nm.dir='auto';
-      const bar=el('div','pb p'+(i+1));bar.style.height=hs[i]+'px';
-      bar.append(el('i',0,med[i]),el('span',0,(Number(x.pct)||0)+'٪'));
-      const f=fmt(x);if(f)bar.append(el('small',0,f));
-      col.append(nm,bar);pod.append(col);
-    });
-    body.append(pod);
-    r.slice(3).forEach((x,k)=>{const d=el('div','lbr'),n=el('b',0,String(x.n||'').slice(0,40));n.dir='auto';const f=fmt(x);d.append(el('span',0,String(k+4)),n);if(f)d.append(el('small','lbs',f));d.append(el('span',0,(Number(x.pct)||0)+'٪'));body.append(d)});
+    const tabs=el('div','row'),t1=el('button','btn','🏆 الأعلى نسبة'),t2=el('button','btn ghost','🔥 الأكثر نشاطًا'),box=el('div');
+    tabs.append(t1,t2);
+    const render=(r,act)=>{
+      box.textContent='';
+      if(!r.length){box.textContent=act?'لسه مفيش نشاط':'لسه مفيش طلاب في لوحة الشرف — أول ما حد يحلّ ٧٠ سؤال فأكتر هيظهر 🏆';return}
+      const main=x=>act?(Number(x.tt)||0)+' سؤال':(Number(x.pct)||0)+'٪',sub=x=>act?(Number(x.pct)||0)+'٪ صح':fmt(x);
+      const pod=el('div','pod');
+      [1,0,2].forEach(i=>{
+        const x=r[i];if(!x)return;
+        const col=el('div','pc'),nm=el('div','pn',String(x.n||'').slice(0,40));nm.dir='auto';
+        const bar=el('div','pb p'+(i+1));bar.style.height=hs[i]+'px';
+        bar.append(el('i',0,med[i]),el('span',0,main(x)));
+        const f=sub(x);if(f)bar.append(el('small',0,f));
+        col.append(nm,bar);pod.append(col);
+      });
+      box.append(pod);
+      r.slice(3).forEach((x,k)=>{const d=el('div','lbr'),n=el('b',0,String(x.n||'').slice(0,40));n.dir='auto';const f=sub(x);d.append(el('span',0,String(k+4)),n);if(f)d.append(el('small','lbs',f));d.append(el('span',0,main(x)));box.append(d)});
+    };
+    t1.onclick=()=>{t1.className='btn';t2.className='btn ghost';render(rA,false)};
+    t2.onclick=()=>{t2.className='btn';t1.className='btn ghost';render(rB,true)};
+    body.textContent='';body.append(tabs,box);render(rA,false);
   }).catch(e=>{body.textContent='اللوحة مش متاحة دلوقتي: '+(e&&e.message?e.message:'تأكد من النت')});
 }
 function admTop(ov){
