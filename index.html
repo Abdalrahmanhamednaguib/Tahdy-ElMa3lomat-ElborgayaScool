@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cs/UzLIdf3YFzObsKlYCaRHGGt6uuxv0EdsexKarPLU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QyBPsS7672cVBIyGMStP5/ETdAzQ1NMjgZpPSvKPzGU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5bea">
 <link rel="manifest" href="manifest.webmanifest">
@@ -393,6 +393,9 @@ body.quick-tools-inner .quick-tool-visible{opacity:1!important;visibility:visibl
 .pb.p1{background:linear-gradient(180deg,#ffd666,#f0a800)}
 .pb.p2{background:linear-gradient(180deg,#e6eaf2,#aab3c5)}
 .pb.p3{background:linear-gradient(180deg,#f2c29b,#c98445)}
+.pc .pn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
+.pb small{font-size:11.5px;font-weight:700;opacity:.85}
+.lbs{color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap}
 .shx.stg{padding:0;gap:0;display:flex;flex-direction:column;max-height:86vh;overflow:hidden}
 .stgh{padding:14px 16px 6px}.stgh h2{margin:0}
 .stgb{flex:1;overflow-y:auto;padding:6px 16px 10px;display:flex;flex-direction:column;gap:13px}
@@ -1443,7 +1446,7 @@ function show(){
       extra();nextBtn();
     };
     btns.forEach(b=>b.onclick=()=>finish(b));
-    if(!hintUsed&&btns.length>2){const hb=el('button','flag hintb','💡 احذف إجابتين (بتخصم نص درجة — مرة واحدة في الاختبار)');hb.onclick=()=>{if(done||late())return;hintUsed=true;hintPen=true;hb.remove();sh(btns.filter(x=>x.textContent!==q.a)).slice(0,2).forEach(x=>{x.disabled=true;x.style.display='none'});toast('💡 اتحذفت إجابتين واتخصم نص درجة',2000)};card.append(hb)}
+    if(!hintUsed&&btns.length>2){const hb=el('button','flag hintb','💡 احذف إجابتين (بتخصم نص درجة — مرة واحدة في الاختبار)');hb.onclick=()=>{if(done||late())return;hintUsed=true;hintPen=true;hb.remove();sh(btns.filter(x=>x.textContent!==q.a)).slice(0,2).forEach((x,i)=>{x.disabled=true;x.style.pointerEvents='none';const d=i?1:-1;x.style.transition='transform .7s cubic-bezier(.5,0,.75,0),opacity .6s ease-in';x.style.transform='translate('+(d*45)+'vw,-40px) rotate('+(d*16)+'deg) scale(.6)';x.style.opacity='0';setTimeout(()=>{x.style.transition='height .35s ease,margin .35s ease,padding .35s ease,border-width .35s ease';x.style.overflow='hidden';x.style.height=x.offsetHeight+'px';void x.offsetHeight;x.style.height='0';x.style.margin='0';x.style.paddingTop=x.style.paddingBottom='0';x.style.borderWidth='0'},650);setTimeout(()=>{x.style.display='none'},1050)});toast('💡 اتحذفت إجابتين واتخصم نص درجة',2000)};card.append(hb)}
     onTimeout=()=>{done=true;score.mcq[1]++;timeUp()};
   }else if(q.math){
     const inp=el('input','ans');inp.type='text';inp.setAttribute('inputmode',q.num?'decimal':'text');inp.placeholder='اكتب إجابتك...';card.append(inp);
@@ -2349,23 +2352,25 @@ function homeExtras(){
 }
 /* لوحة الشرف */
 function topSheet(){
-  const ov=el('div','dm'),s=el('div','shx');s.append(el('h2',0,'🏆 لوحة الشرف'),el('div','sub','الترتيب بنسبة الصح في كل المجالات'));
+  const ov=el('div','dm'),s=el('div','shx');s.append(el('h2',0,'🏆 لوحة الشرف'),el('div','sub','الترتيب بإجمالي الدرجات في كل المجالات'));
   const body=el('div','sub','جاري التحميل...');s.append(body);
   const c=el('button','btn','تمام');c.onclick=()=>ov.remove();s.append(c);
   ov.onclick=e=>{if(e.target===ov)ov.remove()};fullPanel(ov,s);ov.append(s);document.body.append(ov);
   resCall({action:'weeklyTop'}).then(j=>{
-    body.textContent='';const r=Array.isArray(j.rows)?j.rows.slice(0,7):[];
-    if(!r.length){body.textContent='لسه مفيش طلاب في لوحة الشرف — أول ما حد يحلّ ١٠ أسئلة فأكتر هيظهر 🏆';return}
-    const mx=Math.max(1,Number(r[0].pct)||1),pod=el('div','pod'),med=['🥇','🥈','🥉'];
+    body.textContent='';const r=Array.isArray(j.rows)?j.rows.slice(0,60):[];
+    if(!r.length){body.textContent='لسه مفيش طلاب في لوحة الشرف — أول ما حد يحلّ اختبار هيظهر 🏆';return}
+    const pod=el('div','pod'),med=['🥇','🥈','🥉'],hs=[165,128,98];
+    const fmt=x=>{const sc=Number(x.sc),tt=Number(x.tt);return Number.isFinite(sc)&&tt>0?sc+' من '+tt:''};
     [1,0,2].forEach(i=>{
       const x=r[i];if(!x)return;
-      const col=el('div','pc'),nm=el('div','pn',String(x.n||'').slice(0,14));nm.dir='auto';
-      const bar=el('div','pb p'+(i+1));bar.style.height=Math.max(52,Math.round((Number(x.pct)||0)/mx*150))+'px';
+      const col=el('div','pc'),nm=el('div','pn',String(x.n||'').slice(0,40));nm.dir='auto';
+      const bar=el('div','pb p'+(i+1));bar.style.height=hs[i]+'px';
       bar.append(el('i',0,med[i]),el('span',0,(Number(x.pct)||0)+'٪'));
+      const f=fmt(x);if(f)bar.append(el('small',0,f));
       col.append(nm,bar);pod.append(col);
     });
     body.append(pod);
-    r.slice(3).forEach((x,k)=>{const d=el('div','lbr'),n=el('b',0,String(x.n||'').slice(0,14));n.dir='auto';d.append(el('span',0,String(k+4)),n,el('span',0,(Number(x.pct)||0)+'٪'));body.append(d)});
+    r.slice(3).forEach((x,k)=>{const d=el('div','lbr'),n=el('b',0,String(x.n||'').slice(0,40));n.dir='auto';const f=fmt(x);d.append(el('span',0,String(k+4)),n);if(f)d.append(el('small','lbs',f));d.append(el('span',0,(Number(x.pct)||0)+'٪'));body.append(d)});
   }).catch(e=>{body.textContent='اللوحة مش متاحة دلوقتي: '+(e&&e.message?e.message:'تأكد من النت')});
 }
 function admTop(ov){
